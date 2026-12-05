@@ -21,7 +21,7 @@ It is a single static page (`index.html`) hosted on GitHub Pages, with data stor
 
 The values in `config.js` are visible to anyone who opens the page, and that is fine: they only identify the project. Protection comes from the security rules, which run on Google's servers. Editing the page in a browser cannot get around them.
 
-Live site: <https://davidradulescu.github.io/club-stats/> (Firebase project `club-stats`, admin `elefantelul123@gmail.com`). If `config.js` is ever emptied, the page falls back to demo mode with sample data and saves nothing.
+Live site: <https://davidradulescu.github.io/club-stats/> (Firebase project `club-stats`, admin `elefantelul123@gmail.com`). If `config.js` is ever emptied, the page loads empty and saves nothing.
 
 ## Setting up Firebase (already done for this repo; here for reference)
 

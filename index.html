@@ -3,204 +3,245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club Stats Tracker</title>
+<title>Club Stats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* VOICE everyday club tool, quick and confident on a touchline
-   IDEA the matchday scoreboard plus a stat-keeper's clipboard
-   PICTURE the live logger itself: big score, player shirts, event pad
-   COLOUR mown-pitch green band, white ground, floodlight yellow for the selection, red/green for good/bad actions
-   TYPE Barlow Condensed (shirt numbers, score) + Barlow
-   LAYOUT laptop: scoreboard+players left, event pad+log right; phone: score, players, pad, log */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1510);--ink:light-dark(#0f1a14,#e8f1eb);--mute:light-dark(#56655c,#97a89e);--line:light-dark(#dbe4de,#24362c);--card:light-dark(#f2f6f3,#12211a);--pitch:light-dark(#0d6a3e,#0b4f2f);--pitch2:light-dark(#0b5f37,#0a472a);--acc:#ffd23a;--pos:light-dark(#0b7a43,#52d18e);--neg:light-dark(#c4321d,#ff7d66);--posbg:light-dark(#e3f3e9,#123323);--negbg:light-dark(#fbe7e3,#3a1c17)}
+/* IDEA   the clubhouse honours board: black boards, gold-leaf numerals, everything else plain paper
+   COLOUR pure black and white, one muted gold, warm hairlines; a desaturated red only for bad actions
+   TYPE   DM Serif Display for numerals and the club name; Schibsted Grotesk for everything else
+   RULES  no gradients, no shadows, one small radius; gold only marks selection, best values and the boards */
+:root{color-scheme:light dark;
+ --paper:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#f4f1ea);--mute:light-dark(#6b655a,#a59e91);
+ --line:light-dark(#e6e0d3,#2b2721);--soft:light-dark(#f8f6f1,#0f0d0a);
+ --board:light-dark(#000000,#17140f);--bink:#f4f1ea;--bmute:#a59e91;--bline:rgba(244,241,234,.16);
+ --gold:light-dark(#a9852f,#d1ad5f);--goldt:light-dark(#7a5c1b,#dbb96e);--leaf:#d4b064;
+ --neg:light-dark(#9a3b2c,#e2826f);--r:8px;
+ --serif:"DM Serif Display",Georgia,serif;--sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
-h2{font-size:30px}h3{font-size:21px}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,40px)}
+h3{font:600 18px/1.25 var(--sans);margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw)}
 .mute{color:var(--mute)}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.num{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:repeating-linear-gradient(90deg,var(--pitch) 0 80px,var(--pitch2) 80px 160px);color:#fff}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:14px}
-.club{display:flex;align-items:center;gap:10px;flex:1 1 260px}
-.club h1{font-size:34px}
-.club input{font:700 28px "Barlow Condensed",sans-serif;background:#fff;color:#0f1a14;border:0;border-radius:6px;padding:2px 8px;width:min(320px,100%)}
-.ghost{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:6px;min-height:36px;padding:0 10px;font-size:14px}
-nav{display:flex;flex-wrap:wrap;gap:4px}
-nav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
-nav a.on{background:var(--acc);color:#14200f}
-.status{font-size:14px;color:rgba(255,255,255,.85);flex-basis:100%;margin-top:-4px}
-.banner{background:var(--card);border-bottom:1px solid var(--line);font-size:15px}
-.banner .wrap{padding-block:10px}
+.top{border-bottom:1px solid var(--line)}
+.top .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 28px;padding-top:16px}
+.club{display:flex;align-items:baseline;gap:12px}
+.club h1{font-size:clamp(28px,3.4vw,36px)}
+.club input{font:400 26px var(--serif);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:2px 10px;width:min(320px,100%)}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:var(--r);min-height:36px;padding:0 12px;font-size:14px;font-weight:500}
+.ghost:hover{border-color:var(--ink)}
+.top .ghost{border:0;padding:0 2px;min-height:32px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.top .ghost:hover{color:var(--ink);text-decoration-color:var(--gold)}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}
+nav a{text-decoration:none;color:var(--mute);font-weight:500;padding:10px 0 9px;border-bottom:2px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--gold)}
+.status{font-size:14px;color:var(--mute);padding:2px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.banner{display:none}
 </style>
 <header class="top">
-  <div class="wrap">
-    <div class="club" id="club"><h1>Sunday League FC</h1></div>
+  <div class="wrap bar">
+    <div class="club" id="club"><h1>Club Stats</h1></div>
     <nav id="nav"><a href="#live">Live</a><a href="#players">Players</a><a href="#matches">Matches</a><a href="#guide">Stat guide</a></nav>
-    <div class="status" id="status">Loading…</div>
   </div>
+  <div class="wrap"><div class="status" id="status">Loading…</div></div>
 </header>
 <div class="banner" id="banner" hidden><div class="wrap" id="bannerTxt"></div></div>
 
 <style>
-main{padding-block:22px 60px}
+main.wrap{padding-top:32px;padding-bottom:80px}
 .view[hidden]{display:none}
-.live{display:grid;gap:22px}
-@media(min-width:900px){.live{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.padcol{position:sticky;top:12px}}
-.board{background:var(--pitch);color:#fff;border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+.live{display:grid;gap:28px}
+@media(min-width:920px){.live{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.padcol{position:sticky;top:16px}}
+.board{background:var(--board);color:var(--bink);border-radius:12px;padding:18px 20px 20px;display:grid;gap:16px;border:1px solid light-dark(var(--board),var(--bline))}
+.board .ghost{border-color:var(--bline);color:var(--bink)}
+.board .ghost:hover{border-color:var(--leaf)}
 .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.mrow select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;min-height:40px;padding:0 8px;font-size:16px;max-width:100%}
-.mrow select option{color:#0f1a14}
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}
-.score .tm{font:600 18px "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
-.score .big{font:700 clamp(56px,9vw,78px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board select{background:transparent;border:1px solid var(--bline);color:var(--bink);border-radius:var(--r);min-height:40px;padding:0 10px;font-size:15px;max-width:100%}
+.board select option{color:#000;background:#fff}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:center;padding:6px 0 2px}
+.score .tm{font-size:15px;font-weight:500;color:var(--bmute);overflow-wrap:anywhere}
+.score .big{font:400 clamp(64px,10vw,96px)/.9 var(--serif);color:var(--leaf);font-variant-numeric:lining-nums;white-space:nowrap;letter-spacing:.02em}
 .clock{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-.clock .t{font:700 30px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:4ch}
-.cbtn{min-height:40px;border-radius:8px;border:0;background:var(--acc);color:#14200f;font-weight:600;padding:0 14px}
-.cbtn.alt{background:rgba(255,255,255,.14);color:#fff}
-.poss{display:grid;gap:6px}
-.pbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.18)}
-.pbar i{display:block;background:var(--acc)}
+.clock .t{font:400 34px/1 var(--serif);font-variant-numeric:lining-nums;min-width:3.1em;text-align:center}
+.cbtn{min-height:40px;border-radius:var(--r);border:1px solid var(--leaf);background:var(--leaf);color:#000;font-weight:600;padding:0 16px}
+.cbtn.alt{background:transparent;color:var(--bink);border-color:var(--bline)}
+.poss{display:grid;gap:8px;border-top:1px solid var(--bline);padding-top:14px}
+.poss .mrow{font-size:14px;color:var(--bmute)}
+.poss b{color:var(--bink);font-weight:600}
+.pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--bline)}
+.pbar i{display:block;background:var(--leaf)}
 .pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pbtns button{min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:15px}
-.pbtns button.on{background:#fff;color:var(--pitch);border-color:#fff;font-weight:600}
-.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.shirt{position:relative;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 8px 7px;text-align:left;min-height:86px;display:grid;align-content:start;gap:1px;transition:transform .12s}
-.shirt b{font:700 34px/1 "Barlow Condensed",sans-serif}
+.pbtns button{min-height:40px;border-radius:var(--r);border:1px solid var(--bline);background:none;color:var(--bink);font-size:14px;font-weight:500}
+.pbtns button.on{background:var(--bink);color:#000;border-color:var(--bink)}
+.sechd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.sechd .mute{font-size:14px}
+.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.shirt{position:relative;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 10px 9px;text-align:left;min-height:92px;display:grid;align-content:start;gap:2px}
+.shirt:hover{border-color:var(--ink)}
+.shirt b{font:400 36px/1 var(--serif);font-weight:400}
 .shirt span{font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
 .shirt small{font-size:13px;color:var(--mute)}
-.shirt.sel{border-color:var(--acc);background:var(--acc);color:#14200f;transform:translateY(-2px)}
-.shirt.sel small{color:#3b3a12}
-.shirt.bench{opacity:.55;border-style:dashed}
-.sechd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
-.pad{display:grid;gap:12px}
-.who{font:600 19px "Barlow Condensed",sans-serif;padding:10px 12px;border-radius:10px;background:var(--card)}
-.who.on{background:var(--acc);color:#14200f}
-.grp h4{margin:0 0 5px;font-size:14px;font-weight:600;color:var(--mute)}
-.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
-.key{min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;padding:4px 8px;line-height:1.15}
-.key.pos{background:var(--posbg);border-color:color-mix(in srgb,var(--pos) 40%,transparent);color:var(--pos)}
-.key.neg{background:var(--negbg);border-color:color-mix(in srgb,var(--neg) 40%,transparent);color:var(--neg)}
-.key:active{transform:scale(.97)}
-.pad.idle .key:not(.team){opacity:.45}
-.feed{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.shirt.sel{background:var(--board);border-color:var(--leaf);color:var(--bink)}
+.shirt.sel b{color:var(--leaf)}
+.shirt.sel small{color:var(--bmute)}
+.shirt em{position:absolute;top:9px;right:10px;font:600 12px var(--sans);font-style:normal;color:var(--goldt)}
+.shirt.sel em{color:var(--leaf)}
+.shirt.bench{border-style:dashed;color:var(--mute)}
+.pad{display:grid;gap:16px}
+.who{font-weight:600;padding:12px 14px;border-radius:var(--r);background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.who.on{background:var(--board);color:var(--leaf);border-color:var(--leaf)}
+.grp h4{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.key{flex:1 1 auto;white-space:nowrap;position:relative;min-height:48px;border-radius:var(--r);border:1px solid var(--line);background:var(--paper);font-weight:500;font-size:15px;padding:6px 10px 6px 26px;line-height:1.15;text-align:left}
+.key::before{content:"";position:absolute;left:11px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--mute)}
+.key.pos::before{background:var(--gold);border:0}
+.key.neg::before{background:var(--neg);border:0}
+.key:hover{border-color:var(--ink)}
+.key:active{background:var(--soft)}
+.pad.idle .key:not(.team){color:var(--mute)}
+.feed{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 .feed ol{list-style:none;margin:0;padding:0}
-.feed li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
-.feed .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mute)}
-.feed .pos .dot{background:var(--pos)}.feed .neg .dot{background:var(--neg)}
-.x{background:none;border:0;color:var(--mute);min-width:36px;min-height:36px;border-radius:6px;font-size:18px}
-.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:0 14px}
-.btn.pri{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.feed li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed b{font-weight:600}
+.feed .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 8px 1px 0;box-sizing:border-box;border:1.5px solid var(--mute)}
+.feed .pos .dot{background:var(--gold);border:0}.feed .neg .dot{background:var(--neg);border:0}
+.x{background:none;border:0;color:var(--mute);min-width:40px;min-height:40px;border-radius:var(--r);font-size:20px;line-height:1}
+.x:hover{color:var(--ink);background:var(--soft)}
+.btn{min-height:44px;border-radius:var(--r);border:1px solid var(--line);background:var(--paper);font-weight:600;padding:0 16px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .btn.warn{color:var(--neg)}
-.btn.sm{min-height:36px;font-size:14px;padding:0 10px}
+.btn.sm{min-height:36px;font-size:14px;padding:0 12px}
+.start{display:grid;gap:18px;max-width:640px}
+.start ol{margin:0;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.start li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.start li b{font:400 26px/1 var(--serif);color:var(--goldt)}
+.start p{margin:0}
+.empty{padding:22px 0;color:var(--mute);max-width:56ch}
 </style>
 <main class="wrap">
 <section class="view" id="v-live"></section>
 
 <style>
-.form{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:720px}
-.form label{display:grid;gap:4px;font-weight:600;font-size:15px}
-.form input[type=text],.form input[type=date],.form input[type=number],.form select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.form{display:grid;gap:14px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:720px}
+.form label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.form input[type=text],.form input[type=date],.form input[type=number],.form select{font-size:16px;font-weight:400;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:var(--paper)}
+.form input:focus,.form select:focus{border-color:var(--ink);outline:none}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .ticks{display:flex;flex-wrap:wrap;gap:6px}
-.ticks label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:500;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px}
-.ticks input{width:18px;height:18px;accent-color:var(--pitch)}
-.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0 22px}
-.lead div{background:var(--bg);padding:12px 14px;display:grid;gap:2px}
-.lead small{color:var(--mute);font-size:14px}
-.lead b{font:700 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.lead span{font-weight:600;overflow-wrap:anywhere}
-.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.ctrl select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;max-width:100%}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--bg);min-height:42px;padding:0 14px;font-weight:600}
-.seg button.on{background:var(--pitch);color:#fff}
+.ticks label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;font-size:15px}
+.ticks input{width:18px;height:18px;accent-color:var(--gold)}
+.lead{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--board);color:var(--bink);border-radius:12px;overflow:hidden;margin:16px 0 24px;border:1px solid light-dark(var(--board),var(--bline))}
+.lead div{grid-column:span 2}.lead div:nth-child(-n+2){grid-column:span 3}
+@media(min-width:1000px){.lead{grid-template-columns:repeat(5,minmax(0,1fr))}.lead div,.lead div:nth-child(-n+2){grid-column:auto}}
+@media(max-width:600px){.lead{grid-template-columns:repeat(2,minmax(0,1fr))}.lead div,.lead div:nth-child(-n+2){grid-column:auto}.lead div:first-child{grid-column:1/-1}}
+.lead div{padding:14px 16px 16px;display:grid;gap:4px;border-right:1px solid var(--bline);border-bottom:1px solid var(--bline);margin:0 -1px -1px 0}
+.lead small{color:var(--bmute);font-size:13px}
+.lead b{font:400 44px/1 var(--serif);color:var(--leaf);font-variant-numeric:lining-nums}
+.lead span{font-weight:500;overflow-wrap:anywhere}
+.ctrl[hidden]{display:none}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ctrl select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:0 12px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:var(--paper);min-height:42px;padding:0 16px;font-weight:500;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--paper)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 .tbl{border-collapse:collapse;width:100%;font-size:15px}
-.tbl th,.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-.tbl th{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;user-select:none;background:var(--card)}
-.tbl th.on{color:var(--ink)}
-.tbl .pc{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1;font-weight:600;white-space:normal;min-width:120px}
-.tbl th.pc{background:var(--card)}
+.tbl th,.tbl td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl th{font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;user-select:none;background:var(--paper)}
+.tbl th:hover,.tbl th.on{color:var(--ink)}
+.tbl .pc{text-align:left;position:sticky;left:0;background:var(--paper);z-index:1;font-weight:600;white-space:normal;min-width:130px;border-right:1px solid var(--line)}
 .tbl tbody tr{cursor:pointer}
-.tbl tbody tr:hover td{background:var(--card)}
-.tbl .pc i{font-style:normal;color:var(--mute);font-weight:500;margin-right:6px}
-.tbl td.hi{font-weight:700}
-@media(max-width:600px){.tbl{font-size:13px}.tbl th,.tbl td{padding:7px 6px}}
+.tbl tbody tr:hover td{background:var(--soft)}
+.tbl .pc i{font-style:normal;font-family:var(--serif);font-weight:400;color:var(--goldt);margin-right:8px;font-size:17px}
+.tbl td.hi{color:var(--goldt);font-weight:700}
+@media(max-width:600px){.tbl{font-size:13px}.tbl th,.tbl td{padding:8px 7px}}
 </style>
 <section class="view" id="v-players" hidden></section>
 
 <style>
-.tfig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
-.tfig div{background:var(--bg);padding:8px 10px}
-.tfig b{display:block;font:700 26px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.tfig small{color:var(--mute);font-size:13px}
-.mbody .tfig div{background:var(--card)}.mbody .tfig{background:var(--line)}
-.rec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
-.rec div{background:var(--bg);padding:10px 12px}
-.rec b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
-.rec small{color:var(--mute);font-size:14px}
-.teamgrid{display:grid;gap:22px;margin-bottom:26px}
-@media(min-width:900px){.teamgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
-.bar .tr{height:12px;background:var(--card);border-radius:6px;position:relative;overflow:hidden}
-.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--pitch);border-radius:6px}
-.bar .tr u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.rec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--board);color:var(--bink);border-radius:12px;overflow:hidden;margin:16px 0 26px;border:1px solid light-dark(var(--board),var(--bline))}
+.rec div{padding:12px 14px 14px;border-right:1px solid var(--bline);border-bottom:1px solid var(--bline);margin:0 -1px -1px 0}
+.rec b{display:block;font:400 40px/1 var(--serif);color:var(--leaf);font-variant-numeric:lining-nums}
+.rec small{color:var(--bmute);font-size:13px}
+.teamgrid{display:grid;gap:28px;margin-bottom:28px}
+@media(min-width:920px){.teamgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;font-size:15px}
+.bar .tr{height:6px;background:var(--line);border-radius:3px;position:relative;overflow:visible}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:3px}
+.bar .tr u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
 .bar.lowgood .tr i{background:var(--neg)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mlist{display:grid;gap:8px}
-.mitem{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.mhead{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;width:100%;background:var(--bg);border:0;text-align:left;min-height:56px}
+.bar b{text-align:right;white-space:nowrap;font-weight:600}
+.tfig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.tfig div{padding:10px 12px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.tfig b{display:block;font:400 30px/1.05 var(--serif);font-variant-numeric:lining-nums}
+.tfig small{color:var(--mute);font-size:13px}
+.mlist{display:grid;border-top:1px solid var(--line)}
+.mitem{border-bottom:1px solid var(--line)}
+.mhead{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;width:100%;background:none;border:0;text-align:left;min-height:58px}
+.mhead:hover .opp{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
 .mhead .opp{font-weight:600;font-size:17px;overflow-wrap:anywhere}
-.res{font:700 22px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:8px;white-space:nowrap;justify-self:end}
-.res.W{background:var(--posbg);color:var(--pos)}.res.L{background:var(--negbg);color:var(--neg)}.res.D{background:var(--card)}.res.live{background:var(--acc);color:#14200f}
-.mbody{border-top:1px solid var(--line);padding:14px;display:grid;gap:16px;background:var(--card)}
-.mbody .tbl .pc{background:var(--card)}
+.res{font:400 22px/1 var(--serif);padding:6px 10px 5px;border-radius:6px;white-space:nowrap;justify-self:end;width:max-content;border:1px solid var(--line);font-variant-numeric:lining-nums;display:inline-flex;align-items:baseline;gap:7px}
+.res small{font:600 12px var(--sans)}
+.res.W{background:var(--gold);border-color:var(--gold);color:#000}
+.res.L{color:var(--neg)}
+.res.live{background:var(--board);border-color:var(--board);color:var(--leaf)}
+.mbody{padding:6px 4px 22px;display:grid;gap:18px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:600px){.rec{grid-template-columns:repeat(3,minmax(0,1fr))}nav a{padding:8px 11px}}
+@media(max-width:600px){.rec{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.tfig{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="view" id="v-matches" hidden></section>
 
 <style>
-.gtbl{border-collapse:collapse;width:100%;font-size:15px}
-.gtbl th,.gtbl td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
-.gtbl th{font-size:13px;color:var(--mute);font-weight:600}
-.gtbl td:first-child{font-weight:600;white-space:nowrap}
-.guide{display:grid;gap:28px;max-width:980px}
+.guide{display:grid;gap:34px;max-width:980px}
 .guide p,.guide li{max-width:70ch}
-.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px}
-.tag.pos{background:var(--posbg);color:var(--pos)}.tag.neg{background:var(--negbg);color:var(--neg)}.tag.neu{background:var(--card)}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
+.guide ul{padding-left:20px;margin:0}
+.guide li{margin:6px 0}
+.gtbl{border-collapse:collapse;width:100%;font-size:15px}
+.gtbl th,.gtbl td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.gtbl th{font-size:13px;color:var(--mute);font-weight:500}
+.gtbl td:first-child{font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:1px 8px;border:1px solid var(--line)}
+.tag.pos{color:var(--goldt);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tag.neg{color:var(--neg);border-color:color-mix(in srgb,var(--neg) 40%,transparent)}
+.tag.neu{color:var(--mute)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:500}}
 </style>
 <section class="view" id="v-guide" hidden></section>
 </main>
 
 <style>
-.sheet{position:fixed;inset:0;background:rgba(5,12,8,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
 .sheet[hidden]{display:none}
-.sheet .in{background:var(--bg);border-radius:16px;width:min(560px,100%);max-height:88vh;overflow:auto;padding:18px;display:grid;gap:14px;grid-auto-rows:max-content;align-content:start}
-@media(min-width:900px){.sheet{align-items:center}.sheet.side{justify-content:flex-end;padding:0}.sheet.side .in{height:100%;max-height:none;border-radius:0;width:min(520px,100%)}}
-.kfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.kfig div{background:var(--bg);padding:8px 10px}
-.kfig b{display:block;font:700 28px/1.05 "Barlow Condensed",sans-serif}
+.sheet .in{background:var(--paper);border-radius:14px;width:min(560px,100%);max-height:88vh;overflow:auto;padding:20px;display:grid;gap:18px;grid-auto-rows:max-content;align-content:start}
+@media(min-width:920px){.sheet{align-items:center}.sheet.side{justify-content:flex-end;padding:0}.sheet.side .in{height:100%;max-height:none;border-radius:0;width:min(520px,100%);border-left:1px solid var(--line)}}
+.kfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kfig div{padding:10px 12px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kfig b{display:block;font:400 30px/1.05 var(--serif);font-variant-numeric:lining-nums}
 .kfig small{color:var(--mute);font-size:13px}
-.phead{display:flex;gap:14px;align-items:center}
-.phead .no{font:700 64px/1 "Barlow Condensed",sans-serif;color:var(--pitch);min-width:1.4em}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.phead{display:flex;gap:16px;align-items:center}
+.phead .no{font:400 64px/1 var(--serif);color:var(--goldt);min-width:1.3em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--board);color:var(--bink);padding:11px 18px;border-radius:var(--r);font-weight:500;z-index:30;max-width:calc(100% - 32px);text-align:center;border:1px solid var(--bline)}
 .toast[hidden]{display:none}
 </style>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
@@ -249,7 +290,7 @@ const POS=['GK','DEF','MID','FWD'];
 
 const mk=()=>({players:new Map(),matches:new Map(),logs:new Map(),own:new Map(),club:''});
 const R=mk(),D=mk();
-const S={demo:true,db:null,canWrite:true,loading:false,slow:false,mode:'init',user:null,role:'none',access:null,cur:null,sel:null,newOpen:false,scope:'all',per:false,sort:'imp',dir:-1,openM:null,confirm:null,sheet:null,editClub:false,clk:{},possSide:null,possMid:null,possAt:0};
+const S={demo:false,db:null,canWrite:true,loading:false,slow:false,mode:'init',user:null,role:'none',access:null,cur:null,sel:null,newOpen:false,scope:'all',per:false,sort:'imp',dir:-1,openM:null,confirm:null,sheet:null,editClub:false,clk:{},possSide:null,possMid:null,possAt:0};
 const X=()=>S.demo?D:R;
 const ownDirty=new Set();
 let WID;try{WID=localStorage.getItem('fst-w')||'w'+rid();localStorage.setItem('fst-w',WID)}catch(e){WID='w'+rid()}
@@ -304,13 +345,14 @@ const COLS=[
  {k:'imp',l:'Impact',t:'Weighted score, see Stat guide'}];
 
 function rowsFor(mids,per){
- const rows=[];for(const [p,c] of stats(mids)){const P=pl(p);if(!P)continue;let d=derive(c);if(per&&d.apps)d=perify(d);rows.push({p,P,d})}
+ const rows=[];const st=stats(mids);if(mids.length!==1)for(const [id,P] of X().players)if(!P.arch&&!st.has(id))st.set(id,blank());
+ for(const [p,c] of st){const P=pl(p);if(!P)continue;let d=derive(c);if(per&&d.apps)d=perify(d);rows.push({p,P,d})}
  const k=S.sort,dir=S.dir;
  rows.sort((a,b)=>k==='name'?dir*String(a.P.name).localeCompare(b.P.name):dir*((a.d[k]??-1e9)-(b.d[k]??-1e9)));
  return rows;
 }
 function tableHTML(mids,per){
- const rows=rowsFor(mids,per);if(!rows.length)return '<p class="mute">No stats yet for this selection.</p>';
+ const rows=rowsFor(mids,per);if(!rows.length)return '<p class="empty">'+(X().players.size?'No stats for this selection yet.':'No players yet.'+(S.canWrite||!S.db?' Add your squad below and they\u2019ll be listed here.':''))+'</p>';
  const best={};for(const c of COLS){if(c.k==='apps'||c.k==='loss'||c.k==='fc'||c.k==='cards')continue;let m=-1e9;for(const r of rows){const v=r.d[c.k];if(v!=null&&v>m)m=v}best[c.k]=m>0?m:null}
  return `<div class="scroll"><table class="tbl"><thead><tr><th class="pc" data-act="sort" data-k="name">Player</th>${COLS.map(c=>`<th data-act="sort" data-k="${c.k}" title="${esc(c.t||c.l)}" class="${S.sort===c.k?'on':''}">${c.l}${S.sort===c.k?(S.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${
   rows.map(r=>`<tr data-act="openp" data-p="${esc(r.p)}"><td class="pc"><i>${esc(r.P.num??'')}</i>${esc(r.P.name)}</td>${COLS.map(c=>`<td class="${best[c.k]!=null&&r.d[c.k]===best[c.k]?'hi':''}">${c.f?c.f(r.d):c.pc?pct(r.d[c.k]):n1(r.d[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -357,7 +399,6 @@ function addPlayer(f){
  const name=f.pname.value.trim();if(!name){toast('Give the player a name');return}
  const num=f.pnum.value===''?null:Math.max(0,Math.min(99,parseInt(f.pnum.value,10)||0));const pos=f.ppos.value;
  const id='p'+rid();const p={name,num,pos};
- if(S.demo&&S.db&&S.canWrite){S.demo=false;S.cur=pickDefault();S.sel=null;toast('Your real squad has started — the demo is gone')}
  X().players.set(id,p);put('players/'+id,p);f.reset();render();
 }
 
@@ -407,7 +448,7 @@ $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){S.sheet=nul
 const view=()=>({'#players':'players','#matches':'matches','#guide':'guide'}[location.hash]||'live');
 function render(){renderTop();const v=view();for(const n of ['live','players','matches','guide'])$('#v-'+n).hidden=n!==v;({live:renderLive,players:renderPlayers,matches:renderMatches,guide:renderGuide})[v]()}
 function renderTop(){
- const x=X();const name=x.club||'Sunday League FC';
+ const x=X();const name=x.club||'Club Stats';
  $('#club').innerHTML=S.editClub?`<form id="fclub" class="club"><input id="clubIn" name="clubIn" value="${esc(name)}" maxlength="40" aria-label="Club name"><button class="ghost">Save</button></form>`:`<h1>${esc(name)}</h1>${(!S.demo&&S.canWrite&&S.db)?'<button class="ghost" data-act="club" aria-label="Rename club">Rename</button>':''}`;
  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view());
  let st,btn='';
@@ -419,7 +460,7 @@ function renderTop(){
  else{st=S.role==='none'?'Signed in as '+esc(S.user)+', who isn’t on the stat-keeper list. Ask the club admin to add you.':'Signed in as '+esc(S.user)+(S.role==='owner'?' (admin)':'')+'. Every tap is saved and shared.';btn='<button class="ghost" data-act="signout">Sign out</button>'}
  if(S.slow)st+=' Data is slow to arrive, so what you see may be out of date.';
  $('#status').innerHTML='<span>'+st+'</span> '+btn;
- const bn=$('#banner');if(S.demo&&!S.loading){bn.hidden=false;$('#bannerTxt').innerHTML=(S.db&&S.canWrite)?'<b>This is sample data.</b> Play around with it freely: nothing you do in the demo is saved. Add your first real player under <a href="#players">Players</a> and the demo disappears.':'<b>This is sample data</b> so you can see how the tracker works.'}else bn.hidden=true;
+ $('#banner').hidden=true;
 }
 function matchForm(){
  const ps=[...X().players.entries()].filter(([,p])=>!p.arch).sort(byNum);
@@ -430,7 +471,10 @@ function matchForm(){
 function renderLive(){
  const el=$('#v-live');if(S.loading){el.innerHTML='<p class="mute">Loading your club…</p>';return}
  const x=X();const m=x.matches.get(S.cur);
- if(!m||S.newOpen){el.innerHTML=(!m?'<h2 style="margin-bottom:12px">Ready for kick-off?</h2>':'')+(canLog()?matchForm():'<p class="mute">No match to show yet.</p>');return}
+ if(!m||S.newOpen){
+  if(m||canLog()&&x.players.size){el.innerHTML=(!m?'<h2 style="margin-bottom:16px">Ready for kick-off?</h2>':'')+matchForm();return}
+  el.innerHTML=canLog()?`<div class="start"><h2>Start your season</h2><ol><li><b>1</b><p><a href="#players">Add your squad</a>: name, shirt number and position for each player.</p></li><li><b>2</b><p>Create a match here: opponent, date and who\u2019s playing.</p></li><li><b>3</b><p>Press Kick-off, then tap a player and what he did. Everyone with the link sees it live.</p></li></ol><div class="acts"><a class="btn pri" href="#players" style="display:inline-flex;align-items:center;text-decoration:none">Add players</a></div></div>`
+   :'<div class="start"><h2>No matches yet</h2><p class="mute">The live scoreboard and match log appear here as soon as a stat-keeper starts a match.</p></div>';return}
  const E=evs(S.cur);const [us,them]=score(S.cur);const lu=new Set(m.lu||[]);const c=clk(S.cur);const P=poss(S.cur);const tot=P.u+P.t;const up=tot?Math.round(P.u/tot*100):50;
  const ps=[...x.players.entries()].filter(([id,p])=>!p.arch||lu.has(id)).sort((a,b)=>(lu.has(b[0])-lu.has(a[0]))||byNum(a,b));
  const cnt=new Map();for(const e of E)if(e.p){const o=cnt.get(e.p)||{n:0,g:0,a:0};o.n++;if(e.k==='g')o.g++;if(e.k==='a')o.a++;cnt.set(e.p,o)}
@@ -443,7 +487,7 @@ function renderLive(){
   ${lg?`<div class="pbtns"><button data-act="poss" data-s="u" class="${S.possSide==='u'&&S.possMid===S.cur?'on':''}">Our ball</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${S.possSide==='t'&&S.possMid===S.cur?'on':''}">Their ball</button></div>`:''}</div>
  </div>
  <div><div class="sechd"><h3>Squad</h3><span class="mute" style="font-size:14px">${lg?'Tap a player, then what he did':'Actions this match'}</span></div>
- <div class="squad">${ps.length?ps.map(([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};return `<button class="shirt${S.sel===id?' sel':''}${lu.has(id)?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span><small>${lu.has(id)?`${k.n} actions${k.g?` · ${k.g}G`:''}${k.a?` · ${k.a}A`:''}`:'bench · tap to bring on'}</small></button>`}).join(''):'<p class="mute">No players yet. Add them under <a href="#players">Players</a>.</p>'}</div></div>
+ <div class="squad">${ps.length?ps.map(([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};return `<button class="shirt${S.sel===id?' sel':''}${lu.has(id)?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span>${lu.has(id)&&(k.g||k.a)?`<em>${[k.g?k.g+'G':'',k.a?k.a+'A':''].filter(Boolean).join(' ')}</em>`:''}<small>${lu.has(id)?`${k.n} ${k.n===1?'action':'actions'}`:'Bench: tap to bring on'}</small></button>`}).join(''):'<p class="mute">No players yet. Add them under <a href="#players">Players</a>.</p>'}</div></div>
  </div>
  <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}`:'Tap a player to start logging'}</div>
   ${GROUPS.map(gr=>`<div class="grp"><h4>${gr}</h4><div class="keys">${EV.filter(e=>e.grp===gr&&!e.hide).map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.l}</button>`).join('')}</div></div>`).join('')}
@@ -452,7 +496,7 @@ function renderLive(){
  ${E.length?`<ol>${E.slice(-14).reverse().map(e=>{const d=EVK[e.k]||{l:e.k,tone:'neu'};return `<li class="${d.tone}"><span class="num mute">${e.m!=null?e.m+"′":'–'}</span><span><span class="dot"></span><b>${esc(d.l)}</b>${e.p?' · '+esc(pname(e.p)):''}</span>${e.mine&&lg?`<button class="x" data-act="del" data-i="${esc(e.i)}" aria-label="Delete">×</button>`:'<span></span>'}</li>`}).join('')}</ol>${E.length>14?`<p class="mute" style="font-size:14px">Showing the latest 14 of ${E.length}. Full match numbers are under Matches.</p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}</div></div></div>`;
 }
 function leaders(mids,per){
- const rows=rowsFor(mids,false);if(!rows.length)return '';const minPa=mids.length>1?20:8;
+ if(!X().matches.size)return '';const rows=rowsFor(mids,false);if(!rows.length)return '';const minPa=mids.length>1?20:8;
  const top=(f,ok=()=>true)=>{let b=null;for(const r of rows){if(!ok(r))continue;const v=f(r.d);if(v!=null&&(b==null||v>b.v))b={v,r}}return b};
  const L=[['Top scorer',top(d=>d.g?d.g+d.a/100:null),b=>b.r.d.g],['Chance creator',top(d=>d.cc),b=>b.r.d.cc],['Best passer',top(d=>d.pp,r=>r.d.pa>=minPa),b=>pct(b.r.d.pp)],['Ball winner',top(d=>d.def),b=>b.r.d.def],[per?'Impact per match':'Top impact',top(d=>per?d.imp/(d.apps||1):d.imp),b=>n1(Math.round((per?b.r.d.imp/(b.r.d.apps||1):b.r.d.imp)*10)/10)]];
  return `<div class="lead">${L.map(([l,b,f])=>`<div><small>${l}</small><b>${b&&b.v>0?f(b):'–'}</b><span>${b&&b.v>0?esc(b.r.P.name):'—'}</span></div>`).join('')}</div>`;
@@ -462,13 +506,13 @@ function renderPlayers(){
  const x=X();if(S.scope!=='all'&&!x.matches.has(S.scope))S.scope='all';
  const mids=S.scope==='all'?[...x.matches.keys()]:[S.scope];const per=S.per&&S.scope==='all';
  const lg=(S.demo&&S.db&&S.canWrite)||(!S.demo&&S.canWrite&&S.db)||!S.db;
- el.innerHTML=`<div class="sechd"><h2>Player stats</h2><span class="mute">${x.players.size} players · ${x.matches.size} matches</span></div>
- <div class="ctrl"><select id="scope" aria-label="Which matches"><option value="all">Whole season</option>${mlist().map(([id,m])=>`<option value="${esc(id)}"${S.scope===id?' selected':''}>${fdate(m.date)} vs ${esc(m.opp)}</option>`).join('')}</select>
+ el.innerHTML=`<div class="sechd"><h2>Player stats</h2><span class="mute">${x.players.size} ${x.players.size===1?'player':'players'}, ${x.matches.size} ${x.matches.size===1?'match':'matches'}</span></div>
+ <div class="ctrl"${x.players.size?'':' hidden'}><select id="scope" aria-label="Which matches"><option value="all">Whole season</option>${mlist().map(([id,m])=>`<option value="${esc(id)}"${S.scope===id?' selected':''}>${fdate(m.date)} vs ${esc(m.opp)}</option>`).join('')}</select>
  ${S.scope==='all'?`<div class="seg"><button data-act="per" data-v="0" class="${per?'':'on'}">Totals</button><button data-act="per" data-v="1" class="${per?'on':''}">Per match</button></div>`:''}
  <button class="btn" data-act="csv">Copy as CSV</button></div>
  ${leaders(mids,per)}${tableHTML(mids,per)}
- <p class="mute" style="font-size:14px">Tap a column to sort, tap a player for his profile. Bold marks the best in each column.</p>
- ${lg?`<form class="form" id="fplayer" style="margin-top:22px"><h3>Add a player</h3><div class="row2"><label>Name<input type="text" id="pname" name="pname" maxlength="30" placeholder="e.g. Andrei T."></label><label>Shirt number<input type="number" id="pnum" name="pnum" min="0" max="99"></label><label>Position<select id="ppos" name="ppos">${POS.map(p=>`<option${p==='MID'?' selected':''}>${p}</option>`).join('')}</select></label></div><div class="acts"><button class="btn pri">Add player</button></div>${S.demo&&S.db?'<p class="mute" style="margin:0;font-size:14px">Adding a player starts your real season and hides the demo.</p>':''}</form>`:''}`;
+ <p class="mute" style="font-size:14px"${x.players.size?'':' hidden'}>Tap a column to sort, tap a player for his profile. Bold marks the best in each column.</p>
+ ${lg?`<form class="form" id="fplayer" style="margin-top:22px"><h3>Add a player</h3><div class="row2"><label>Name<input type="text" id="pname" name="pname" maxlength="30" placeholder="e.g. Andrei T."></label><label>Shirt number<input type="number" id="pnum" name="pnum" min="0" max="99"></label><label>Position<select id="ppos" name="ppos">${POS.map(p=>`<option${p==='MID'?' selected':''}>${p}</option>`).join('')}</select></label></div><div class="acts"><button class="btn pri">Add player</button></div></form>`:''}`;
 }
 function teamBars(d,games){
  const g=Math.max(games,1),r1=v=>n1(Math.round(v/g*10)/10);
@@ -481,11 +525,11 @@ function renderMatches(){
  const x=X();const L=mlist();let W=0,Dr=0,Lo=0,GF=0,GA=0;for(const [id] of L){const [u,t]=score(id);GF+=u;GA+=t;if(u>t)W++;else if(u<t)Lo++;else Dr++}
  const td=team(L.map(l=>l[0]));const lg=canLog();
  el.innerHTML=`<div class="sechd"><h2>Matches and team stats</h2>${lg&&L.length?'<button class="btn pri" data-act="newm">+ New match</button>':''}</div>
- ${S.newOpen||!L.length?(lg?matchForm():'<p class="mute">No matches yet.</p>'):''}
+ ${S.newOpen||!L.length?(lg?matchForm():'<p class="empty">No matches yet. Results and team stats appear here after the first match.</p>'):''}
  ${L.length?`<div class="rec"><div><b>${L.length}</b><small>Played</small></div><div><b>${W}</b><small>Won</small></div><div><b>${Dr}</b><small>Drawn</small></div><div><b>${Lo}</b><small>Lost</small></div><div><b>${GF}</b><small>Scored</small></div><div><b>${GA}</b><small>Conceded</small></div></div>
  <div class="teamgrid"><div><h3 style="margin-bottom:10px">Team per match, season</h3>${teamBars(td,L.length)}</div>
  <div><h3 style="margin-bottom:10px">Results</h3><div class="mlist">${L.map(([id,m])=>{const [u,t]=score(id);const r=!m.fin?'live':u>t?'W':u<t?'L':'D';const open=S.openM===id;
-  return `<div class="mitem"><button class="mhead" data-act="openm" data-m="${esc(id)}" aria-expanded="${open}"><span class="mute num">${fdate(m.date)}</span><span class="opp">vs ${esc(m.opp)}</span><span class="res ${r}">${u}–${t}${r==='live'?' · live':''}</span></button>
+  return `<div class="mitem"><button class="mhead" data-act="openm" data-m="${esc(id)}" aria-expanded="${open}"><span class="mute num">${fdate(m.date)}</span><span class="opp">vs ${esc(m.opp)}</span><span class="res ${r}">${u}–${t}${r==='live'?'<small>Live</small>':''}</span></button>
   ${open?`<div class="mbody"><div>${teamBars(team([id]),1)}</div>${tableHTML([id],false)}
   ${lg?`<div class="acts"><button class="btn pri" data-act="golive" data-m="${esc(id)}">Open in live logger</button><button class="btn" data-act="fin" data-m="${esc(id)}">${m.fin?'Reopen match':'Mark full time'}</button><button class="btn warn" data-act="delm" data-m="${esc(id)}">${S.confirm==='m'+id?'Tap again to delete for good':'Delete match'}</button></div>`:''}</div>`:''}</div>`}).join('')}</div></div></div>`:''}`;
 }
@@ -542,33 +586,9 @@ function tick(){
 }
 window.addEventListener('hashchange',()=>{S.newOpen=false;render();window.scrollTo(0,0)});
 
-/* ---------- demo season (sample data, never saved) ---------- */
-function seedDemo(){
- let s=20261205;const r=()=>(s=s*16807%2147483647)/2147483647;
- [['Andrei T.',1,'GK'],['Mihai C.',4,'DEF'],['Radu S.',5,'DEF'],['Vlad D.',2,'DEF'],['Dani R.',6,'MID'],['Bogdan S.',8,'MID'],['Alex M.',10,'MID'],['Cristi P.',7,'FWD'],['Luca N.',9,'FWD'],['Sebi D.',11,'FWD']].forEach((p,i)=>D.players.set('d'+i,{name:p[0],num:p[1],pos:p[2]}));
- const RATE={GK:{pc:12,pm:5,sv:4,rec:2,pl:.4},DEF:{pc:20,pm:5,tw:3,tl:1.2,int:2.6,blk:2,rec:3.5,pl:.9,fc:1,fw:.4,kp:.2},MID:{pc:28,pm:7,kp:1.3,dw:1.6,dl:1.2,pl:1.7,rec:3,tw:1.8,tl:1,int:1.2,son:.7,soff:1,fc:.8,fw:1},FWD:{pc:12,pm:5,son:1.5,soff:1.8,kp:.9,dw:2,dl:1.8,pl:2.4,rec:1,tw:.5,fw:1.2,fc:.6}};
- const M=[['Riverside FC','2026-11-08',3,1],['Old Boys','2026-11-15',1,1],['Northside Athletic','2026-11-22',2,3],['Real Garage','2026-11-29',4,2],['Parkway United','2026-12-05',1,0]];
- const keys=[...D.players.keys()];
- M.forEach(([opp,date,gf,ga],mi)=>{
-  const id='dm'+mi,last=mi===M.length-1,len=last?31:60,frac=len/60;
-  const lu=keys.filter((k,i)=>!(i===3&&mi%2===1)&&!(i===9&&mi===2));
-  D.matches.set(id,{opp,date,lu,fin:!last,c:mi});
-  const ev=[],base=new Date(date+'T10:00:00').getTime();
-  const add=(k,p,min,g)=>{const e={k,p,m:min,t:base+min*60000+Math.floor(r()*50000),i:'x'+Math.floor(r()*1e9).toString(36)};if(g)e.g=g;ev.push(e)};
-  for(const p of lu){const pos=D.players.get(p).pos;for(const [k,rt] of Object.entries(RATE[pos])){const n=Math.round(rt*frac*(.5+r()));for(let j=0;j<n;j++)add(k,p,1+Math.floor(r()*len))}}
-  const att=lu.flatMap(p=>{const ps=D.players.get(p).pos;return ps==='FWD'?[p,p,p]:ps==='MID'?[p]:[]});
-  for(let j=0;j<gf;j++){const sc=att[Math.floor(r()*att.length)],g='g'+mi+j,min=1+Math.floor(r()*len);add('g',sc,min,g);if(r()<.72){let as;do{as=lu[Math.floor(r()*lu.length)]}while(as===sc);add('a',as,min,g)}}
-  for(let j=0;j<ga;j++)add('og',null,1+Math.floor(r()*len));
-  if(r()<.5)add('yc',lu[1+Math.floor(r()*(lu.length-1))],1+Math.floor(r()*len));
-  if(r()<.4)add('err',lu[1+Math.floor(r()*3)],1+Math.floor(r()*len));
-  const u=len*60*.8*(.42+r()*.2);D.own.set(id,{ev:ev.sort((a,b)=>a.t-b.t),poss:{u,t:len*60*.8-u}});
- });
- D.club='Sunday League FC';S.clk.dm4={run:false,base:31*60+12,at:0};
-}
-
 /* ---------- boot ---------- */
 async function boot(){
- seedDemo();S.cur=pickDefault();render();setInterval(tick,1000);
+ S.cur=pickDefault();render();setInterval(tick,1000);
  const cfg=window.CLUB_FIREBASE;
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){S.mode='nocfg';render();return}
  let A,F,U;
@@ -594,7 +614,7 @@ async function boot(){
  });
  const timer=setTimeout(()=>{S.slow=true;if(S.loading){S.loading=false;refresh()}else renderTop()},10000);
  const onErr=e=>{clearTimeout(timer);S.loading=false;toast('Lost connection to the club data ('+(e&&e.code||'error')+')');refresh()};
- const refresh=()=>{const was=S.demo;S.demo=R.players.size===0;if(was!==S.demo||(!S.demo&&!R.matches.has(S.cur))){S.cur=pickDefault();S.sel=null}if(!S.sheet||S.sheet.t!=='assist')renderSheet();render()};
+ const refresh=()=>{if(!R.matches.has(S.cur)){S.cur=pickDefault();S.sel=null}if(!S.sheet||S.sheet.t!=='assist')renderSheet();render()};
  db.collection('players').onSnapshot(sn=>{R.players.clear();for(const d of sn.docs)R.players.set(d.id,{...d.data()});if(S.loading&&!sn.metadata.fromCache){S.loading=false;clearTimeout(timer);S.slow=false}refresh()},onErr);
  db.collection('matches').onSnapshot(sn=>{R.matches.clear();for(const d of sn.docs){const v=d.data();R.matches.set(d.id,{...v,lu:[...(v.lu||[])]})}if(S.cur&&!R.matches.has(S.cur)&&!S.demo)S.cur=pickDefault();refresh()},onErr);
  db.collection('logs').onSnapshot(sn=>{R.logs.clear();for(const d of sn.docs){const v=d.data();R.logs.set(d.id,v);if(v.w===WID&&!ownDirty.has(v.m))R.own.set(v.m,{ev:(v.ev||[]).map(e=>({...e})),poss:{u:v.poss?.u||0,t:v.poss?.t||0}})}refresh()},onErr);
