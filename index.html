@@ -158,6 +158,21 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 .btn.warndo{background:var(--neg);border-color:var(--neg);color:#fff}
 .acts .push{margin-left:auto}
 .sub{margin:-4px 0 0;font-size:14px}
+.loglist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.logrow{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px;min-height:50px}
+.logrow b{font-weight:600}
+.logrow .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 8px 1px 0;box-sizing:border-box;border:1.5px solid var(--mute)}
+.logrow.pos .dot{background:var(--gold);border:0}.logrow.neg .dot{background:var(--neg);border:0}
+.logrow .as{display:block;margin-left:15px;font-size:13px;color:var(--mute)}
+.logrow.editing{display:block;padding:14px 0;background:var(--soft);margin:0 -20px;padding-left:20px;padding-right:20px}
+.la{display:flex;gap:2px;align-items:center}
+.ghost.sm{min-height:36px;padding:0 10px;font-size:14px}
+.row3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.6fr);gap:10px}
+@media(max-width:480px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 label:last-child{grid-column:1/-1;max-width:140px}}
+.sheet .in>.mrow{flex-wrap:nowrap;align-items:flex-start}
+.sheet .in>.mrow .x{flex:none;margin:-6px -8px 0 0}
+.lgf .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.note{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:14px;margin:0}
 .mform .dt{max-width:220px}
 .hint{margin:-6px 0 0;font-size:14px}
 .seg.wide{display:flex;width:100%}.seg.wide button{flex:1 1 0}
@@ -326,7 +341,7 @@ const POS=['GK','DEF','MID','FWD'];
 
 const mk=()=>({players:new Map(),matches:new Map(),logs:new Map(),own:new Map(),club:''});
 const R=mk(),D=mk();
-const S={demo:false,db:null,canWrite:true,loading:false,slow:false,mode:'init',user:null,role:'none',access:null,cur:null,sel:null,newOpen:false,scope:'all',per:false,sort:'imp',dir:-1,openM:null,confirm:null,sheet:null,editClub:false,clk:{},possSide:null,possMid:null,possAt:0};
+const S={logUndo:[],demo:false,db:null,canWrite:true,loading:false,slow:false,mode:'init',user:null,role:'none',access:null,cur:null,sel:null,newOpen:false,scope:'all',per:false,sort:'imp',dir:-1,openM:null,confirm:null,sheet:null,editClub:false,clk:{},possSide:null,possMid:null,possAt:0};
 const X=()=>S.demo?D:R;
 const ownDirty=new Set();
 let WID;try{WID=localStorage.getItem('fst-w')||'w'+rid();localStorage.setItem('fst-w',WID)}catch(e){WID='w'+rid()}
@@ -460,6 +475,20 @@ function saveDraft(){syncDraft();const d=S.sheet.d,x=X(),tr=d.kind==='train';
  try{const last=JSON.parse(localStorage.getItem('fst-names')||'{}');if(tr){last.ta=m.a;last.tb=m.b}else last.ga=d.ga;localStorage.setItem('fst-names',JSON.stringify(last))}catch(e){}
  const id=d.id||'m'+rid();x.matches.set(id,m);put('matches/'+id,m);
  S.sheet=null;renderSheet();S.cur=id;S.sel=null;if(!d.id&&location.hash!=='#live')location.hash='#live';render();toast(d.id?'Match updated':'Match created. Press Kick-off when you start.')}
+/* ---------- log editor ---------- */
+const evLabel=(k,m)=>k==='og'?'Goal for '+nameB(m):(EVK[k]?EVK[k].l:k);
+function logEntries(mid){const x=X(),out=[];const o=x.own.get(mid);if(o)for(const e of o.ev)out.push({...e,src:'own'});
+ if(!S.demo)for(const [did,d] of R.logs)if(d.m===mid&&d.w!==WID)for(const e of d.ev||[])out.push({...e,src:did});
+ return out.sort((a,b)=>b.t-a.t)}
+const logLocked=(m,src)=>src!=='own'&&!(m&&m.fin);
+function logWrite(mid,src,ev){
+ if(src==='own'){const o=ensureOwn(mid);o.ev=ev;saveLog(mid)}
+ else{const d=R.logs.get(src);if(!d)return;const nd={...d,ev,u:Date.now()};R.logs.set(src,nd);put('logs/'+src,nd)}}
+function logCurrent(mid,src){if(src==='own'){const o=X().own.get(mid);return o?o.ev:[]}const d=R.logs.get(src);return d?(d.ev||[]):[]}
+function editLog(mid,src,fn){const m=X().matches.get(mid);if(logLocked(m,src)){toast('Logged on another phone. Mark the match as full time to edit it.');return false}
+ const before=logCurrent(mid,src).map(e=>({...e}));const after=fn(before.map(e=>({...e})));
+ S.logUndo.push({mid,src,ev:before});if(S.logUndo.length>20)S.logUndo.shift();logWrite(mid,src,after);return true}
+function dropEntry(ev,t){return ev.filter(x=>x.i!==t.i&&!(t.k==='g'&&t.g&&x.g===t.g))}
 function addPlayer(f){
  const name=f.pname.value.trim();if(!name){toast('Give the player a name');return}
  const num=f.pnum.value===''?null:Math.max(0,Math.min(99,parseInt(f.pnum.value,10)||0));const pos=f.ppos.value;
@@ -487,7 +516,7 @@ document.addEventListener('click',ev=>{
  else if(a==='assist'){const sc=S.sheet.p,as=b.dataset.p;const g=rid();logEv('g',sc,g);if(as)logEv('a',as,g);S.sheet=null;renderSheet();toast('Goal — '+pname(sc)+(as?' (assist '+pname(as)+')':''));renderLive()}
  else if(a==='close'){S.sheet=null;renderSheet()}
  else if(a==='undo')undo();
- else if(a==='del'){const o=x.own.get(S.cur);if(!o)return;const t=o.ev.find(e=>e.i===b.dataset.i);if(!t)return;o.ev=o.ev.filter(e=>e!==t&&!(t.g&&e.g===t.g));saveLog(S.cur);renderLive()}
+ else if(a==='del'){const o=x.own.get(S.cur);if(!o)return;const t=o.ev.find(e=>e.i===b.dataset.i);if(!t)return;o.ev=dropEntry(o.ev,t);saveLog(S.cur);renderLive()}
  else if(a==='clock'){S.confirm=null;const c=clk(S.cur);if(c.run){c.base+=(Date.now()-c.at)/1000;c.run=false}else{c.run=true;c.at=Date.now()}saveClk(S.cur);renderLive()}
  else if(a==='creset'){if(S.confirm!=='clk'){S.confirm='clk';renderLive();return}S.clk[S.cur]={run:false,base:0,at:0};saveClk(S.cur);S.confirm=null;renderLive()}
  else if(a==='poss')possTo(b.dataset.s);
@@ -506,6 +535,19 @@ document.addEventListener('click',ev=>{
   if(wipe){const docs=new Set([id+'_'+WID]);for(const [did,d] of R.logs)if(d.m===id)docs.add(did);x.matches.delete(id);x.own.delete(id);ownDirty.delete(id);del('matches/'+id);for(const did of docs)del('logs/'+did)}
   else{m.removed=true;put('matches/'+id,{...m})}
   if(S.cur===id){S.cur=pickDefault();S.sel=null}S.openM=null;S.sheet=null;renderSheet();toast(wipe?'Match and everything logged in it deleted':'Match deleted. Its stats still count in player totals');render()}
+ else if(a==='logopen'){S.sheet={t:'log',id:b.dataset.m||S.cur,f:{p:'',k:''},edit:null};S.logUndo=[];renderSheet()}
+ else if(a==='logedit'){S.sheet.edit={src:b.dataset.src,i:b.dataset.i};renderSheet();setTimeout(()=>{const e=$('#le_k');if(e)e.focus()},30)}
+ else if(a==='logcancel'){S.sheet.edit=null;renderSheet()}
+ else if(a==='logsave'){const sh=S.sheet,ed=sh.edit;if(!ed)return;const k=$('#le_k').value;let p=$('#le_p').value||null;const mv=$('#le_m').value;const min=mv===''?null:Math.max(1,Math.min(200,parseInt(mv,10)||1));
+  if(EVK[k].team)p=null;else if(!p){toast('Pick the player who did it');return}
+  let note='';const ok=editLog(sh.id,ed.src,ev=>{const t=ev.find(x=>x.i===ed.i);if(!t)return ev;const oldK=t.k;t.k=k;t.p=p;t.m=min;let out=ev;
+   if(oldK==='g'&&k!=='g'&&t.g){if(out.some(x=>x.k==='a'&&x.g===t.g))note=' Its assist was removed too.';out=out.filter(x=>!(x.k==='a'&&x.g===t.g));delete t.g}
+   if(k==='g'&&t.g){const as=out.find(x=>x.k==='a'&&x.g===t.g);if(as&&as.p===p){out=out.filter(x=>x!==as);note=' The assist was removed: a player can\u2019t assist himself.'}}
+   return out});
+  if(ok){sh.edit=null;toast('Entry updated.'+note);renderSheet();render()}}
+ else if(a==='logdel'){const sh=S.sheet;const t=logEntries(sh.id).find(e=>e.i===b.dataset.i&&e.src===b.dataset.src);if(!t)return;
+  if(editLog(sh.id,t.src,ev=>dropEntry(ev,t))){if(sh.edit&&sh.edit.i===t.i)sh.edit=null;toast(t.k==='g'&&t.g?'Goal deleted, with its assist':evLabel(t.k,X().matches.get(sh.id))+' deleted');renderSheet();render()}}
+ else if(a==='logundo'){const u=S.logUndo.pop();if(!u)return;const m=X().matches.get(u.mid);if(logLocked(m,u.src)){toast('That change can\u2019t be undone: the match was reopened.');renderSheet();return}logWrite(u.mid,u.src,u.ev);toast('Change undone');renderSheet();render()}
  else if(a==='addp'){S.sheet={t:'addp',added:[]};renderSheet();setTimeout(()=>{const i=$('#fplayer input[name=pname]');if(i)i.focus()},30)}
  else if(a==='signin'){S.signIn&&S.signIn()}
  else if(a==='signout'){S.signOut&&S.signOut()}
@@ -521,7 +563,8 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
  else if(f.id==='fclub'){const v=f.clubIn.value.trim();if(v){X().club=v;put('club/info',{name:v})}S.editClub=false;renderTop()}});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='msel'){S.cur=t.value;S.sel=null;S.confirm=null;renderLive()}
- else if(t.id==='scope'){S.scope=t.value;render()}});
+ else if(t.id==='scope'){S.scope=t.value;render()}
+ else if((t.id==='lgp'||t.id==='lgk')&&S.sheet&&S.sheet.t==='log'){S.sheet.f[t.id==='lgp'?'p':'k']=t.value;S.sheet.edit=null;renderSheet();$('#sheetIn').scrollTop=0}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet){S.sheet=null;renderSheet()}});
 $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){S.sheet=null;renderSheet()}});
 
@@ -574,8 +617,8 @@ function renderLive(){
  <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}${tr&&lu.has(S.sel)?` <span class="whot">${esc(sideOf(m,S.sel)==='a'?A:B)}</span>`:''}`:'Tap a player to start logging'}</div>
   ${GROUPS.map(gr=>{const ks=EV.filter(e=>e.grp===gr&&!e.hide&&!(e.team&&tr));return ks.length?`<div class="grp"><h4>${gr}</h4><div class="keys">${ks.map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.team?'Goal for '+esc(B):e.l}</button>`).join('')}</div></div>`:''}).join('')}
  </div>`:''}
- <div class="feed"><div class="sechd"><h3>Match log</h3>${lg?'<button class="btn sm" data-act="undo">Undo last</button>':''}</div>
- ${E.length?`<ol>${E.slice(-14).reverse().map(e=>{const d=EVK[e.k]||{l:e.k,tone:'neu'};const lab=e.k==='og'?'Goal for '+B:d.l;return `<li class="${d.tone}"><span class="num mute">${e.m!=null?e.m+"′":'–'}</span><span><span class="dot"></span><b>${esc(lab)}</b>${e.p?' · '+esc(pname(e.p)):''}</span>${e.mine&&lg?`<button class="x" data-act="del" data-i="${esc(e.i)}" aria-label="Delete">×</button>`:'<span></span>'}</li>`}).join('')}</ol>${E.length>14?`<p class="mute" style="font-size:14px">Showing the latest 14 of ${E.length}. Full numbers are under Matches.</p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}</div></div></div>`;
+ <div class="feed"><div class="sechd"><h3>Match log</h3><span class="bacts">${lg?'<button class="btn sm" data-act="undo">Undo last</button>':''}${E.length?`<button class="btn sm" data-act="logopen">${lg?'Edit full log':'Full log'}</button>`:''}</span></div>
+ ${E.length?`<ol>${E.slice(-14).reverse().map(e=>{const d=EVK[e.k]||{l:e.k,tone:'neu'};const lab=e.k==='og'?'Goal for '+B:d.l;return `<li class="${d.tone}"><span class="num mute">${e.m!=null?e.m+"′":'–'}</span><span><span class="dot"></span><b>${esc(lab)}</b>${e.p?' · '+esc(pname(e.p)):''}</span>${e.mine&&lg?`<button class="x" data-act="del" data-i="${esc(e.i)}" aria-label="Delete">×</button>`:'<span></span>'}</li>`}).join('')}</ol>${E.length>14?`<p class="mute" style="font-size:14px">Showing the latest 14 of ${E.length}. Use ${lg?'Edit full log':'Full log'} to see them all.</p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}</div></div></div>`;
 }
 function leaders(mids,per){
  if(!X().matches.size)return '';const rows=rowsFor(mids,false);if(!rows.length)return '';const minPa=mids.length>1?20:8;
@@ -621,7 +664,7 @@ function renderMatches(){
  <div><h3 style="margin-bottom:10px">Results</h3><div class="mlist">${L.map(([id,m])=>{const tr=kindOf(m)==='train';const [u,t]=score(id);const r=!m.fin?'live':tr?'T':u>t?'W':u<t?'L':'D';const open=S.openM===id;
   return `<div class="mitem"><button class="mhead" data-act="openm" data-m="${esc(id)}" aria-expanded="${open}"><span class="mute num">${fdate(m.date)}</span><span class="opp"><span class="ot">${esc(mtitle(m))}</span>${tr?'<small>Training</small>':''}</span><span class="res ${r}">${u}–${t}${r==='live'?'<small>Live</small>':''}</span></button>
   ${open?`<div class="mbody">${tr?compareHTML(id):`<div>${teamBars(team([id]),1,false)}</div>`}${tableHTML([id],false)}
-  ${lg?`<div class="acts"><button class="btn pri" data-act="golive" data-m="${esc(id)}">Open in live logger</button><button class="btn" data-act="editm" data-m="${esc(id)}">Edit match</button><button class="btn" data-act="fin" data-m="${esc(id)}">${m.fin?'Reopen match':'Mark full time'}</button><button class="btn warn" data-act="delm" data-m="${esc(id)}">${S.confirm==='m'+id?'Tap again to delete for good':'Delete match'}</button></div>`:''}</div>`:''}</div>`}).join('')}</div></div></div>`:''}`;
+  ${lg?`<div class="acts"><button class="btn pri" data-act="golive" data-m="${esc(id)}">Open in live logger</button><button class="btn" data-act="logopen" data-m="${esc(id)}">Edit log</button><button class="btn" data-act="editm" data-m="${esc(id)}">Edit match</button><button class="btn" data-act="fin" data-m="${esc(id)}">${m.fin?'Reopen match':'Mark full time'}</button><button class="btn warn" data-act="delm" data-m="${esc(id)}">Delete match</button></div>`:`<div class="acts"><button class="btn" data-act="logopen" data-m="${esc(id)}">Full log</button></div>`}</div>`:''}</div>`}).join('')}</div></div></div>`:''}`;
 }
 function renderGuide(){
  const el=$('#v-guide');
@@ -644,7 +687,7 @@ function renderGuide(){
  <li>Rotate the job between matches so no one’s friends get flattered by the same eye every week.</li>
  <li>Passes are the hardest to keep up with. If it’s getting hectic, keep logging everything else and skip passes for a spell; the percentage stays fair.</li>
  <li>When unsure, don’t log. A missing stat hurts less than a wrong one.</li>
- <li>Take five minutes after the final whistle to check the match log and fix anything you fat-fingered.</li></ul></div>
+ <li>After the final whistle, tap Mark full time, then spend five minutes in Matches → Edit log. Filter by player to check his numbers, and use Edit to move an action credited to the wrong player instead of deleting it.</li></ul></div>
  ${S.role==='owner'&&S.access?`<div><h3 style="margin-bottom:8px">Club access</h3><p>Anyone with the link can view stats. Only you (the admin) and the Google accounts below can log them. Each stat-keeper taps “Stat-keeper sign-in” with the account listed here.</p>
  <ul class="mlist" style="list-style:none;padding:0;max-width:560px">${S.access.keepers.length?S.access.keepers.map(k=>`<li class="mitem" style="display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 14px"><span style="overflow-wrap:anywhere">${esc(k)}</span><button class="x" data-act="rmkeeper" data-e="${esc(k)}" aria-label="Remove ${esc(k)}">×</button></li>`).join(''):'<li class="mute">No stat-keepers yet besides you.</li>'}</ul>
  <form class="form" id="fkeeper" style="margin-top:12px"><label>Add a stat-keeper (Google account email)<input type="text" id="kemail" name="kemail" inputmode="email" autocomplete="off" placeholder="friend@gmail.com"></label><div class="acts"><button class="btn pri">Add</button></div></form></div>`:''}</div>`;
@@ -668,9 +711,29 @@ function matchSheet(d){
   <div class="acts"><button type="button" class="btn pri" data-act="savem">${d.id?'Save changes':'Create match'}</button><button type="button" class="btn" data-act="close">Cancel</button>${d.id?`<button type="button" class="btn warn push" data-act="delm" data-m="${esc(d.id)}">Delete match</button>`:''}</div>
  </form>`;
 }
+function logSheet(){const sh=S.sheet,x=X(),m=x.matches.get(sh.id);if(!m)return '';const all=logEntries(sh.id),f=sh.f,lg=canLog();
+ const list=all.filter(e=>(!f.p||e.p===f.p)&&(!f.k||e.k===f.k));
+ const asOf={};for(const e of all)if(e.k==='a'&&e.g)asOf[e.g]=e.p;
+ const pids=[...new Set([...(m.lu||[]),...all.map(e=>e.p).filter(Boolean)])].filter(id=>pl(id)).sort((a,b)=>byNum([a,pl(a)],[b,pl(b)]));
+ const pOpts=sel=>[...new Set([...pids,...[...x.players.entries()].filter(([,P])=>!P.arch).map(e=>e[0])])].filter(id=>pl(id)).sort((a,b)=>byNum([a,pl(a)],[b,pl(b)])).map(id=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(pl(id).num??'')} ${esc(pname(id))}</option>`).join('');
+ const ks=new Set(all.map(e=>e.k));const lockedN=lg?list.filter(e=>logLocked(m,e.src)).length:0;
+ const row=e=>{const d=EVK[e.k]||{tone:'neu'};const lock=logLocked(m,e.src);const ed=sh.edit&&sh.edit.i===e.i&&sh.edit.src===e.src;
+  if(ed)return `<li class="logrow editing"><div class="mform le"><div class="row3">
+   <label>Stat<select id="le_k">${EV.filter(v=>v.k!=='a'||e.k==='a').filter(v=>!v.team||kindOf(m)==='game'||e.k===v.k).map(v=>`<option value="${v.k}"${v.k===e.k?' selected':''}>${esc(evLabel(v.k,m))}</option>`).join('')}</select></label>
+   <label>Player<select id="le_p"><option value="">No player</option>${pOpts(e.p)}</select></label>
+   <label>Minute<input type="number" id="le_m" min="1" max="200" inputmode="numeric" value="${e.m??''}" placeholder="–"></label></div>
+   <div class="acts"><button class="btn pri sm" data-act="logsave">Save</button><button class="btn sm" data-act="logcancel">Cancel</button><button class="btn sm warn push" data-act="logdel" data-src="${esc(e.src)}" data-i="${esc(e.i)}">Delete</button></div></div></li>`;
+  return `<li class="logrow ${d.tone}"><span class="num mute">${e.m!=null?e.m+'′':'–'}</span><span class="lt"><span class="dot"></span><b>${esc(evLabel(e.k,m))}</b>${e.p?' · '+esc(pname(e.p)):''}${e.k==='g'&&e.g&&asOf[e.g]?`<span class="as">assist ${esc(pname(asOf[e.g]))}</span>`:''}${lock&&lg?'<span class="as">logged on another phone</span>':''}</span>${lg?(lock?'<span></span>':`<span class="la"><button class="ghost sm" data-act="logedit" data-src="${esc(e.src)}" data-i="${esc(e.i)}">Edit</button><button class="x" data-act="logdel" data-src="${esc(e.src)}" data-i="${esc(e.i)}" aria-label="Delete ${esc(evLabel(e.k,m))}">×</button></span>`):''}</li>`};
+ return `<div class="mrow"><div><h2>Match log</h2><span class="mute">${fdate(m.date)}, ${esc(mtitle(m))}</span></div><button class="x" data-act="close" aria-label="Close">×</button></div>
+ <div class="mform lgf"><div class="row2"><label>Player<select id="lgp"><option value="">All players</option>${pids.map(id=>`<option value="${esc(id)}"${f.p===id?' selected':''}>${esc(pl(id).num??'')} ${esc(pname(id))}</option>`).join('')}</select></label>
+ <label>Stat<select id="lgk"><option value="">All stats</option>${EV.filter(e=>ks.has(e.k)).map(e=>`<option value="${e.k}"${f.k===e.k?' selected':''}>${esc(evLabel(e.k,m))}</option>`).join('')}</select></label></div></div>
+ <div class="mrow"><span class="mute">${list.length===all.length?`${all.length} ${all.length===1?'entry':'entries'}, newest first`:`${list.length} of ${all.length} entries`}</span>${lg&&S.logUndo.length?'<button class="btn sm" data-act="logundo">Undo last change</button>':''}</div>
+ ${lockedN?`<p class="note">${lockedN} ${lockedN===1?'entry was':'entries were'} logged on another phone and can be edited once the match is marked full time. Until then that phone could overwrite your changes.</p>`:''}
+ ${list.length?`<ol class="loglist">${list.map(row).join('')}</ol>`:`<p class="mute">${all.length?'Nothing matches these filters.':'Nothing logged in this match yet.'}</p>`}`}
 function renderSheet(){
  const sh=$('#sheet'),inn=$('#sheetIn');if(!S.sheet){sh.hidden=true;sh.classList.remove('side');return}
  const x=X();sh.hidden=false;
+ if(S.sheet.t==='log'){sh.classList.add('side');const st=inn.scrollTop;inn.innerHTML=logSheet();inn.scrollTop=st;return}
  if(S.sheet.t==='match'){sh.classList.remove('side');inn.innerHTML=matchSheet(S.sheet.d);return}
  if(S.sheet.t==='addp'){sh.classList.remove('side');const ad=S.sheet.added;
   inn.innerHTML=`<div class="mrow"><h2>Add a player</h2><button class="x" data-act="close" aria-label="Close">×</button></div>
@@ -742,7 +805,7 @@ async function boot(){
  });
  const timer=setTimeout(()=>{S.slow=true;if(S.loading){S.loading=false;refresh()}else renderTop()},10000);
  const onErr=e=>{clearTimeout(timer);S.loading=false;toast('Lost connection to the club data ('+(e&&e.code||'error')+')');refresh()};
- const refresh=()=>{if(!R.matches.has(S.cur)||R.matches.get(S.cur).removed){S.cur=pickDefault();S.sel=null}if(!S.sheet||S.sheet.t==='player')renderSheet();render()};
+ const refresh=()=>{if(!R.matches.has(S.cur)||R.matches.get(S.cur).removed){S.cur=pickDefault();S.sel=null}if(!S.sheet||S.sheet.t==='player'||(S.sheet.t==='log'&&!S.sheet.edit))renderSheet();render()};
  db.collection('players').onSnapshot(sn=>{R.players.clear();for(const d of sn.docs)R.players.set(d.id,{...d.data()});if(S.loading&&!sn.metadata.fromCache){S.loading=false;clearTimeout(timer);S.slow=false}refresh()},onErr);
  db.collection('matches').onSnapshot(sn=>{R.matches.clear();for(const d of sn.docs){const v=d.data();R.matches.set(d.id,{...v,lu:[...(v.lu||[])]})}if(S.cur&&!R.matches.has(S.cur)&&!S.demo)S.cur=pickDefault();refresh()},onErr);
  db.collection('logs').onSnapshot(sn=>{R.logs.clear();for(const d of sn.docs){const v=d.data();R.logs.set(d.id,v);if(v.w===WID&&!ownDirty.has(v.m))R.own.set(v.m,{ev:(v.ev||[]).map(e=>({...e})),poss:{u:v.poss?.u||0,t:v.poss?.t||0}})}refresh()},onErr);
