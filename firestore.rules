@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Who can do what:
+//   - Anyone with the link can READ players, matches, match logs and the club name.
+//   - Only the admin, and the Google accounts the admin lists in config/access, can WRITE.
+//   - Only the admin can change the stat-keeper list.
+// Replace ADMIN_EMAIL_HERE with the admin's Google account email (lower case), then publish
+// these rules in Firebase console -> Firestore Database -> Rules.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'ADMIN_EMAIL_HERE';
+    }
+
+    function isKeeper() {
+      return isAdmin()
+        || (signedIn()
+            && request.auth.token.email in get(/databases/$(database)/documents/config/access).data.keepers);
+    }
+
+    // The stat-keeper list. A keeper can read it (that is how the app knows they may log);
+    // nobody else can, so the list of email addresses stays private.
+    match /config/access {
+      allow read: if isAdmin()
+        || (signedIn() && resource != null && request.auth.token.email in resource.data.keepers);
+      allow write: if isAdmin();
+    }
+
+    // Club data.
+    match /{col}/{id} {
+      allow read: if col in ['players', 'matches', 'logs', 'club'];
+      allow write: if col in ['players', 'matches', 'logs', 'club'] && isKeeper();
+    }
+  }
+}
