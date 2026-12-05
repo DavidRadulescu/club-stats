@@ -1,6 +1,6 @@
-# Club Stats Tracker
+# Sunday League stats tracker
 
-A sideline stat tracker for a friends' football club. One person logs what each player does during the match from their phone (goals, assists, shots, passes, dribbles, tackles, interceptions, fouls, cards, possession), and everyone else sees live individual and team stats.
+A sideline stat tracker for Sunday League, a friends' football club. One person logs what each player does during the match from their phone (goals, assists, shots, passes, dribbles, tackles, interceptions, fouls, cards, possession), and everyone else sees live individual and team stats.
 
 - **Live**: match clock, scoreboard, possession clock, squad grid and event pad. Tap a player, then what he did.
 - **Players**: sortable season or single-match table (totals or per match), leaders, and a profile for each player.
