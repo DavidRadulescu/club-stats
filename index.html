@@ -88,10 +88,16 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 .pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--bline)}
 .pbar i{display:block;background:var(--leaf)}
 .pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pbtns button{min-height:40px;border-radius:var(--r);border:1px solid var(--bline);background:none;color:var(--bink);font-size:14px;font-weight:500}
+.pbtns button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;min-height:40px;border-radius:var(--r);border:1px solid var(--bline);background:none;color:var(--bink);font-size:14px;font-weight:500}
 .pbtns button.on{background:var(--bink);color:#000;border-color:var(--bink)}
 .sechd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 .sechd .mute{font-size:14px}
+.sechd h3 .mute{font-weight:500;font-size:inherit;color:var(--goldt);margin-left:4px}
+.sqg .sechd{margin-top:2px}
+.empty-sm{margin:0;padding:12px 0;font-size:14px}
+.bacts{display:flex;gap:8px;flex-wrap:wrap}
+.kind{justify-self:center;margin-top:-8px;font-size:13px;font-weight:600;color:var(--leaf);border:1px solid var(--bline);border-radius:999px;padding:2px 10px}
+.whot{float:right;font-weight:500;color:var(--bmute);font-size:14px}
 .squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .shirt{position:relative;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 10px 9px;text-align:left;min-height:92px;display:grid;align-content:start;gap:2px}
 .shirt:hover{border-color:var(--ink)}
@@ -141,9 +147,18 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 
 <style>
 .form{display:grid;gap:14px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:720px}
-.form label{display:grid;gap:5px;font-weight:600;font-size:14px}
-.form input[type=text],.form input[type=date],.form input[type=number],.form select{font-size:16px;font-weight:400;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:var(--paper)}
-.form input:focus,.form select:focus{border-color:var(--ink);outline:none}
+.form label,.mform label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.form input[type=text],.form input[type=date],.form input[type=number],.form select,.mform input[type=text],.mform input[type=date]{font-size:16px;font-weight:400;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:var(--paper)}
+.form input:focus,.form select:focus,.mform input:focus{border-color:var(--ink);outline:none}
+.mform{display:grid;gap:16px}
+.mform .dt{max-width:220px}
+.hint{margin:-6px 0 0;font-size:14px}
+.seg.wide{display:flex;width:100%}.seg.wide button{flex:1 1 0}
+.seg.sm button{min-height:36px;padding:0 10px;font-size:14px;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist{display:grid;border-top:1px solid var(--line)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.prow .pn{font-weight:600;overflow-wrap:anywhere}
+.prow i{font-style:normal;font-family:var(--serif);font-weight:400;color:var(--goldt);margin-right:8px}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .ticks{display:flex;flex-wrap:wrap;gap:6px}
 .ticks label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;font-size:15px}
@@ -198,8 +213,18 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 .mlist{display:grid;border-top:1px solid var(--line)}
 .mitem{border-bottom:1px solid var(--line)}
 .mhead{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;width:100%;background:none;border:0;text-align:left;min-height:58px}
-.mhead:hover .opp{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.mhead:hover .ot{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
 .mhead .opp{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.mhead .opp small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.rec3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.recnote{margin:-16px 0 24px;font-size:14px}
+.cmp{width:100%;border-collapse:collapse}
+.cmp th{font-weight:600;font-size:15px;padding:0 0 10px;text-align:center}
+.cmp th:first-child{text-align:left}.cmp th:last-child{text-align:right}
+.cmp td{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:center}
+.cmp td:first-child,.cmp td:last-child{font:400 24px/1 var(--serif);color:var(--ink);width:28%;font-variant-numeric:lining-nums}
+.cmp td:first-child{text-align:left}.cmp td:last-child{text-align:right}
+.cmp td.hi{color:var(--goldt)}
 .res{font:400 22px/1 var(--serif);padding:6px 10px 5px;border-radius:6px;white-space:nowrap;justify-self:end;width:max-content;border:1px solid var(--line);font-variant-numeric:lining-nums;display:inline-flex;align-items:baseline;gap:7px}
 .res small{font:600 12px var(--sans)}
 .res.W{background:var(--gold);border-color:var(--gold);color:#000}
@@ -266,6 +291,7 @@ const EV=[
  {k:'soff',l:'Shot off target',grp:'Attack',w:.3,tone:'neu',d:'Misses the frame, hits the woodwork, or is blocked by an outfield defender.'},
  {k:'kp',l:'Key pass',grp:'Attack',w:2,tone:'pos',d:'Pass that sets up a teammate’s shot that does not score.'},
  {k:'pc',l:'Good pass',grp:'Passing',w:.1,tone:'pos',d:'Reaches a teammate without an opponent touching it.'},
+ {k:'xp',l:'Excellent pass',grp:'Passing',w:.8,tone:'pos',d:'A pass that does more than keep the ball: splits the defence, switches play or sends a teammate clear. It already counts as a completed pass, so don\u2019t also log Good pass.'},
  {k:'pm',l:'Bad pass',grp:'Passing',w:-.2,tone:'neg',d:'Meant for a teammate but goes to the opponent or out of play. Clearances are not passes.'},
  {k:'dw',l:'Dribble won',grp:'On the ball',w:1,tone:'pos',d:'Takes on an opponent and gets past while keeping the ball.'},
  {k:'dl',l:'Dribble lost',grp:'On the ball',w:-.3,tone:'neg',d:'Takes on an opponent and is tackled.'},
@@ -278,10 +304,12 @@ const EV=[
  {k:'sv',l:'Save',grp:'Defending',w:1.5,tone:'pos',d:'Keeper stops a shot on target.'},
  {k:'fc',l:'Foul made',grp:'Discipline',w:-.5,tone:'neg',d:'Referee (or the group) gives a foul against him.'},
  {k:'fw',l:'Foul won',grp:'Discipline',w:.3,tone:'pos',d:'He is fouled and we get the free kick.'},
+ {k:'hb',l:'Handball',grp:'Discipline',w:-.5,tone:'neg',d:'Handball given against him. Counted with fouls made.'},
  {k:'yc',l:'Yellow card',grp:'Discipline',w:-2,tone:'neg',d:'Booked.'},
  {k:'rc',l:'Red card',grp:'Discipline',w:-5,tone:'neg',d:'Sent off.'},
- {k:'err',l:'Error',grp:'Discipline',w:-3,tone:'neg',d:'A mistake that leads straight to an opponent shot or goal.'},
- {k:'og',l:'Opponent goal',grp:'Team',w:0,tone:'neg',team:1,d:'They score. Team stat for the scoreline; no player needed.'}
+ {k:'err',l:'Error',grp:'Mistakes',w:-3,tone:'neg',d:'A mistake that leads straight to an opponent shot or goal.'},
+ {k:'own',l:'Own goal',grp:'Mistakes',w:-3,tone:'neg',d:'He puts the ball into his own net. Counts as a goal for the other side.'},
+ {k:'og',l:'Opponent goal',grp:'Team',w:0,tone:'neg',team:1,d:'The other club scores (games against other teams only). Team stat for the scoreline; no player needed.'}
 ];
 const EVK=Object.fromEntries(EV.map(e=>[e.k,e]));
 const KEYS=EV.filter(e=>!e.team).map(e=>e.k);
@@ -308,7 +336,19 @@ const pname=id=>pl(id)?.name||'Unknown';
 const byNum=(a,b)=>(+a[1].num||99)-(+b[1].num||99)||String(a[1].name).localeCompare(b[1].name);
 const mlist=()=>[...X().matches.entries()].sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date))||(b[1].c||0)-(a[1].c||0));
 function pickDefault(){const l=mlist();const open=l.find(m=>!m[1].fin);return (open||l[0]||[null])[0]}
-function score(mid){let u=0,t=0;for(const e of evs(mid)){if(e.k==='g')u++;else if(e.k==='og')t++}return [u,t]}
+const clubName=()=>X().club||'History United';
+const kindOf=m=>m&&m.kind==='train'?'train':'game';
+const nameA=m=>(m&&m.a)||(kindOf(m)==='train'?'Team A':clubName());
+const nameB=m=>(m&&(m.b||m.opp))||(kindOf(m)==='train'?'Team B':'Opponent');
+const mtitle=m=>nameA(m)+' v '+nameB(m);
+const sideOf=(m,p)=>kindOf(m)==='train'?(((m.side||{})[p])||'a'):'a';
+function score(mid){const m=X().matches.get(mid);let a=0,b=0;if(!m)return [0,0];
+ for(const e of evs(mid)){if(e.k==='g'&&e.p){if(sideOf(m,e.p)==='a')a++;else b++}else if(e.k==='own'&&e.p){if(sideOf(m,e.p)==='a')b++;else a++}else if(e.k==='og')b++}
+ return [a,b]}
+const gamesOf=L=>L.filter(([,m])=>kindOf(m)==='game').map(l=>l[0]);
+const trainsOf=L=>L.filter(([,m])=>kindOf(m)==='train').map(l=>l[0]);
+const aggScope=()=>['all','games','train'].includes(S.scope);
+function scopeMids(){const L=mlist();if(S.scope==='all')return L.map(l=>l[0]);if(S.scope==='games')return gamesOf(L);if(S.scope==='train')return trainsOf(L);return [S.scope]}
 function poss(mid){
  let u=0,t=0;const o=X().own.get(mid);if(o&&o.poss){u=o.poss.u||0;t=o.poss.t||0}
  const running=S.possSide&&S.possMid===mid;
@@ -327,21 +367,25 @@ function stats(mids){
  return m;
 }
 function derive(c){
- const d={...c};d.sh=c.g+c.son+c.soff;d.on=c.g+c.son;d.pa=c.pc+c.pm;d.pp=d.pa?c.pc/d.pa:null;d.dr=c.dw+c.dl;d.dp=d.dr?c.dw/d.dr:null;
+ const d={...c};d.sh=c.g+c.son+c.soff;d.on=c.g+c.son;d.good=c.pc+c.xp;d.pa=d.good+c.pm;d.pp=d.pa?d.good/d.pa:null;d.fouls=c.fc+c.hb;d.dr=c.dw+c.dl;d.dp=d.dr?c.dw/d.dr:null;
  d.tk=c.tw+c.tl;d.tp=d.tk?c.tw/d.tk:null;d.sa=d.sh?d.on/d.sh:null;d.ga=c.g+c.a;d.cc=c.a+c.kp;d.loss=c.pm+c.dl+c.pl;d.def=c.tw+c.int+c.blk+c.rec;d.cards=c.yc+c.rc;
  d.imp=Math.round(KEYS.reduce((s,k)=>s+EVK[k].w*c[k],0)*10)/10;return d;
 }
 const RATIO=new Set(['apps','pp','dp','tp','sa']);
 function perify(d){const o={...d};for(const k in o)if(!RATIO.has(k)&&typeof o[k]==='number')o[k]=o[k]/(d.apps||1);return o}
-function team(mids){const t=blank();let og=0,ps={u:0,t:0};for(const mid of mids){for(const e of evs(mid)){if(e.k==='og')og++;else if(e.k in t)t[e.k]++}const p=poss(mid);ps.u+=p.u;ps.t+=p.t}const d=derive(t);d.og=og;d.poss=(ps.u+ps.t)>0?ps.u/(ps.u+ps.t):null;return d}
+function team(mids){const t=blank();let conc=0,ps={u:0,t:0};
+ for(const mid of mids){const m=X().matches.get(mid);for(const e of evs(mid)){if(e.k==='og')conc++;else if(e.k in t){t[e.k]++;if(e.k==='own')conc++}}
+  if(kindOf(m)==='game'){const p=poss(mid);ps.u+=p.u;ps.t+=p.t}}
+ const d=derive(t);d.og=conc;d.poss=(ps.u+ps.t)>0?ps.u/(ps.u+ps.t):null;return d}
+function sideTeam(mid,sd){const m=X().matches.get(mid);const t=blank();for(const e of evs(mid))if(e.p&&e.k in t&&sideOf(m,e.p)===sd)t[e.k]++;return derive(t)}
 
 const COLS=[
  {k:'apps',l:'Apps',t:'Matches played'},{k:'g',l:'G',t:'Goals'},{k:'a',l:'A',t:'Assists'},
  {k:'sh',l:'Shots',t:'On target / total',f:d=>n1(d.on)+'/'+n1(d.sh)},{k:'cc',l:'Chances',t:'Assists + key passes'},
- {k:'pa',l:'Passes',t:'Good / total',f:d=>n1(d.pc)+'/'+n1(d.pa)},{k:'pp',l:'Pass %',pc:1},
+ {k:'pa',l:'Passes',t:'Completed (good + excellent) / total',f:d=>n1(d.good)+'/'+n1(d.pa)},{k:'pp',l:'Pass %',pc:1},{k:'xp',l:'Exc.',t:'Excellent passes'},
  {k:'dr',l:'Dribbles',t:'Won / total',f:d=>n1(d.dw)+'/'+n1(d.dr)},{k:'loss',l:'Losses',t:'Bad passes + dribbles lost + lost balls'},
  {k:'rec',l:'Recov.',t:'Recoveries'},{k:'tk',l:'Tackles',t:'Won / total',f:d=>n1(d.tw)+'/'+n1(d.tk)},{k:'int',l:'Int.',t:'Interceptions'},
- {k:'blk',l:'Blocks',t:'Blocks and clearances'},{k:'sv',l:'Saves'},{k:'fc',l:'Fouls',t:'Fouls made'},{k:'cards',l:'Cards',t:'Yellow / red',f:d=>n1(d.yc)+'/'+n1(d.rc)},
+ {k:'blk',l:'Blocks',t:'Blocks and clearances'},{k:'sv',l:'Saves'},{k:'fouls',l:'Fouls',t:'Fouls made, including handballs'},{k:'cards',l:'Cards',t:'Yellow / red',f:d=>n1(d.yc)+'/'+n1(d.rc)},{k:'own',l:'OG',t:'Own goals'},
  {k:'imp',l:'Impact',t:'Weighted score, see Stat guide'}];
 
 function rowsFor(mids,per){
@@ -353,7 +397,7 @@ function rowsFor(mids,per){
 }
 function tableHTML(mids,per){
  const rows=rowsFor(mids,per);if(!rows.length)return '<p class="empty">'+(X().players.size?'No stats for this selection yet.':'No players yet.'+(S.canWrite||!S.db?' Add your squad below and they\u2019ll be listed here.':''))+'</p>';
- const best={};for(const c of COLS){if(c.k==='apps'||c.k==='loss'||c.k==='fc'||c.k==='cards')continue;let m=-1e9;for(const r of rows){const v=r.d[c.k];if(v!=null&&v>m)m=v}best[c.k]=m>0?m:null}
+ const best={};for(const c of COLS){if(['apps','loss','fouls','cards','own'].includes(c.k))continue;let m=-1e9;for(const r of rows){const v=r.d[c.k];if(v!=null&&v>m)m=v}best[c.k]=m>0?m:null}
  return `<div class="scroll"><table class="tbl"><thead><tr><th class="pc" data-act="sort" data-k="name">Player</th>${COLS.map(c=>`<th data-act="sort" data-k="${c.k}" title="${esc(c.t||c.l)}" class="${S.sort===c.k?'on':''}">${c.l}${S.sort===c.k?(S.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${
   rows.map(r=>`<tr data-act="openp" data-p="${esc(r.p)}"><td class="pc"><i>${esc(r.P.num??'')}</i>${esc(r.P.name)}</td>${COLS.map(c=>`<td class="${best[c.k]!=null&&r.d[c.k]===best[c.k]?'hi':''}">${c.f?c.f(r.d):c.pc?pct(r.d[c.k]):n1(r.d[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -389,12 +433,24 @@ const canLog=()=>S.demo||S.canWrite||!S.db;
 function logEv(k,p,g){const mid=S.cur;const o=ensureOwn(mid);const e={k,p:p||null,m:minute(mid),t:Date.now(),i:rid()};if(g)e.g=g;o.ev.push(e);saveLog(mid);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return e}
 function undo(){const o=X().own.get(S.cur);if(!o||!o.ev.length){toast('Nothing of yours to undo in this match');return}const last=o.ev[o.ev.length-1];o.ev=o.ev.filter(e=>e===last?false:!(last.g&&e.g===last.g));saveLog(S.cur);toast('Removed: '+EVK[last.k].l+(last.p?' — '+pname(last.p):''));render()}
 function possTo(side){const mid=S.cur;const o=ensureOwn(mid);if(S.possSide&&S.possMid===mid){const dt=(Date.now()-S.possAt)/1000;o.poss[S.possSide]+=dt}S.possSide=side==='x'?null:side;S.possMid=mid;S.possAt=Date.now();saveLog(mid);renderLive()}
-function newMatch(f){
- const opp=f.opp.value.trim()||'Opponent';const date=f.date.value||today();
- const lu=[...f.querySelectorAll('input[name=lu]:checked')].map(i=>i.value);
- const id='m'+rid();const m={opp,date,lu,fin:false,c:Date.now()};X().matches.set(id,m);put('matches/'+id,m);
- S.cur=id;S.sel=null;S.newOpen=false;if(location.hash!=='#live')location.hash='#live';render();toast('Match created — start the clock at kick-off');
-}
+function newDraft(){let last={};try{last=JSON.parse(localStorage.getItem('fst-names'))||{}}catch(e){}
+ const ps=[...X().players.entries()].filter(([,p])=>!p.arch).sort(byNum);const side={};ps.forEach(([id],i)=>side[id]=i%2?'b':'a');
+ return {id:null,kind:'train',ta:last.ta||'Team A',tb:last.tb||'Team B',ga:last.ga||'',gb:'',date:today(),side}}
+function draftFrom(id){const m=X().matches.get(id);if(!m)return newDraft();const d=newDraft();const lu=new Set(m.lu||[]);const tr=kindOf(m)==='train';
+ d.id=id;d.kind=kindOf(m);d.date=m.date||today();if(tr){d.ta=nameA(m);d.tb=nameB(m)}else{d.ga=m.a||'';d.gb=nameB(m)}
+ d.side={};for(const [pid,P] of X().players)if(!P.arch||lu.has(pid))d.side[pid]=lu.has(pid)?(tr?sideOf(m,pid):'a'):'x';return d}
+function syncDraft(){const d=S.sheet&&S.sheet.d,f=$('#fm');if(!d||!f)return;const na=f.na.value.trim(),nb=f.nb.value.trim();
+ if(d.kind==='train'){d.ta=na;d.tb=nb}else{d.ga=na;d.gb=nb}d.date=f.date.value||today();
+ for(const c of f.querySelectorAll('input.ming'))d.side[c.dataset.p]=c.checked?'a':'x'}
+function splitDraft(d){const ids=[...X().players.entries()].filter(([id])=>d.side[id]&&d.side[id]!=='x').sort(byNum).map(e=>e[0]);ids.forEach((id,i)=>d.side[id]=i%2?'b':'a')}
+function saveDraft(){syncDraft();const d=S.sheet.d,x=X(),tr=d.kind==='train';
+ const lu=Object.keys(d.side).filter(id=>d.side[id]!=='x'&&x.players.has(id));
+ const old=d.id?x.matches.get(d.id):null;
+ const m={kind:d.kind,a:tr?(d.ta||'Team A'):d.ga,b:tr?(d.tb||'Team B'):(d.gb||'Opponent'),date:d.date,lu,fin:old?!!old.fin:false,c:old?old.c||Date.now():Date.now()};
+ if(tr){m.side={};for(const id of lu)m.side[id]=d.side[id]}else m.opp=m.b;
+ try{const last=JSON.parse(localStorage.getItem('fst-names')||'{}');if(tr){last.ta=m.a;last.tb=m.b}else last.ga=d.ga;localStorage.setItem('fst-names',JSON.stringify(last))}catch(e){}
+ const id=d.id||'m'+rid();x.matches.set(id,m);put('matches/'+id,m);
+ S.sheet=null;renderSheet();S.cur=id;S.sel=null;if(!d.id&&location.hash!=='#live')location.hash='#live';render();toast(d.id?'Match updated':'Match created. Press Kick-off when you start.')}
 function addPlayer(f){
  const name=f.pname.value.trim();if(!name){toast('Give the player a name');return}
  const num=f.pnum.value===''?null:Math.max(0,Math.min(99,parseInt(f.pnum.value,10)||0));const pos=f.ppos.value;
@@ -404,11 +460,19 @@ function addPlayer(f){
 
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,x=X();
- if(a==='sel'){const p=b.dataset.p;S.sel=S.sel===p?null:p;const m=x.matches.get(S.cur);if(S.sel&&m&&!(m.lu||[]).includes(p)&&canLog()){m.lu=[...(m.lu||[]),p];put('matches/'+S.cur,m);toast(pname(p)+' added to the line-up')}renderLive()}
- else if(a==='ev'){const k=b.dataset.k;if(!canLog())return;if(EVK[k].team){logEv(k,null);toast('Opponent goal logged');renderLive();return}
+ if(a==='sel'){const p=b.dataset.p;const m=x.matches.get(S.cur);
+  if(m&&!(m.lu||[]).includes(p)&&canLog()){if(kindOf(m)==='train'){S.sheet={t:'side',p};renderSheet();return}m.lu=[...(m.lu||[]),p];put('matches/'+S.cur,{...m});toast(pname(p)+' added to the line-up')}
+  S.sel=S.sel===p?null:p;renderLive()}
+ else if(a==='setside'){const m=x.matches.get(S.cur),p=S.sheet&&S.sheet.p;if(!m||!p)return;m.lu=[...new Set([...(m.lu||[]),p])];m.side={...(m.side||{}),[p]:b.dataset.v};put('matches/'+S.cur,{...m});S.sheet=null;renderSheet();S.sel=p;toast(pname(p)+' joins '+(b.dataset.v==='a'?nameA(m):nameB(m)));renderLive()}
+ else if(a==='editm'){S.sheet={t:'match',d:draftFrom(b.dataset.m||S.cur)};renderSheet()}
+ else if(a==='mkind'){syncDraft();const d=S.sheet.d;if(d.kind!==b.dataset.v){d.kind=b.dataset.v;if(d.kind==='train'&&!Object.values(d.side).includes('b'))splitDraft(d);if(d.kind==='game')for(const k in d.side)if(d.side[k]==='b')d.side[k]='a'}renderSheet()}
+ else if(a==='mside'){syncDraft();S.sheet.d.side[b.dataset.p]=b.dataset.v;renderSheet()}
+ else if(a==='msplit'){syncDraft();splitDraft(S.sheet.d);renderSheet()}
+ else if(a==='savem')saveDraft();
+ else if(a==='ev'){const k=b.dataset.k;if(!canLog())return;const m=x.matches.get(S.cur);if(EVK[k].team){logEv(k,null);toast('Goal for '+nameB(m));renderLive();return}
   if(!S.sel){toast('Tap a player first');return}
   if(k==='g'){S.sheet={t:'assist',p:S.sel};renderSheet();return}
-  logEv(k,S.sel);toast(EVK[k].l+' — '+pname(S.sel));renderLive()}
+  logEv(k,S.sel);toast(EVK[k].l+' — '+pname(S.sel)+(k==='own'?'. Goal for '+(sideOf(m,S.sel)==='a'?nameB(m):nameA(m)):''));renderLive()}
  else if(a==='assist'){const sc=S.sheet.p,as=b.dataset.p;const g=rid();logEv('g',sc,g);if(as)logEv('a',as,g);S.sheet=null;renderSheet();toast('Goal — '+pname(sc)+(as?' (assist '+pname(as)+')':''));renderLive()}
  else if(a==='close'){S.sheet=null;renderSheet()}
  else if(a==='undo')undo();
@@ -416,7 +480,7 @@ document.addEventListener('click',ev=>{
  else if(a==='clock'){S.confirm=null;const c=clk(S.cur);if(c.run){c.base+=(Date.now()-c.at)/1000;c.run=false}else{c.run=true;c.at=Date.now()}saveClk(S.cur);renderLive()}
  else if(a==='creset'){if(S.confirm!=='clk'){S.confirm='clk';renderLive();return}S.clk[S.cur]={run:false,base:0,at:0};saveClk(S.cur);S.confirm=null;renderLive()}
  else if(a==='poss')possTo(b.dataset.s);
- else if(a==='newm'){S.newOpen=!S.newOpen;render()}
+ else if(a==='newm'){S.sheet={t:'match',d:newDraft()};renderSheet()}
  else if(a==='sort'){const k=b.dataset.k;if(S.sort===k)S.dir*=-1;else{S.sort=k;S.dir=k==='name'?1:-1}render()}
  else if(a==='per'){S.per=b.dataset.v==='1';render()}
  else if(a==='openp'){S.sheet={t:'player',p:b.dataset.p};renderSheet()}
@@ -430,13 +494,13 @@ document.addEventListener('click',ev=>{
  else if(a==='signout'){S.signOut&&S.signOut()}
  else if(a==='rmkeeper'){if(S.role!=='owner'||!S.access)return;S.access.keepers=S.access.keepers.filter(k=>k!==b.dataset.e);put('config/access',{...S.access});render()}
  else if(a==='club'){S.editClub=true;renderTop();const i=$('#clubIn');if(i){i.focus();i.select()}}
- else if(a==='csv'){const mids=S.scope==='all'?[...x.matches.keys()]:[S.scope];const rows=rowsFor(mids,S.per&&S.scope==='all');
+ else if(a==='csv'){const mids=scopeMids();const rows=rowsFor(mids,S.per&&aggScope());
   const head=['Player','Number',...COLS.map(c=>c.l)];const lines=[head,...rows.map(r=>[r.P.name,r.P.num??'',...COLS.map(c=>c.f?c.f(r.d):c.pc?pct(r.d[c.k]):n1(r.d[c.k]))])].map(l=>l.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
   navigator.clipboard.writeText(lines).then(()=>toast('Table copied — paste into any spreadsheet'),()=>toast('Copy was blocked by the browser'))}
 });
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
  if(f.id==='fkeeper'){const e=f.kemail.value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){toast('That doesn’t look like an email address');return}if(S.role!=='owner'||!S.access)return;if(!S.access.keepers.includes(e))S.access.keepers.push(e);put('config/access',{...S.access});toast(e+' can now log stats');render();return}
- if(f.id==='fmatch')newMatch(f);else if(f.id==='fplayer')addPlayer(f);
+ if(f.id==='fplayer')addPlayer(f);
  else if(f.id==='fclub'){const v=f.clubIn.value.trim();if(v){X().club=v;put('club/info',{name:v})}S.editClub=false;renderTop()}});
 document.addEventListener('change',ev=>{const t=ev.target;
  if(t.id==='msel'){S.cur=t.value;S.sel=null;S.confirm=null;renderLive()}
@@ -462,38 +526,38 @@ function renderTop(){
  $('#status').innerHTML='<span>'+st+'</span> '+btn;
  $('#banner').hidden=true;
 }
-function matchForm(){
- const ps=[...X().players.entries()].filter(([,p])=>!p.arch).sort(byNum);
- return `<form class="form" id="fmatch"><h3>New match</h3><div class="row2"><label>Opponent<input type="text" id="opp" name="opp" placeholder="e.g. Riverside FC" maxlength="40"></label><label>Date<input type="date" id="mdate" name="date" value="${today()}"></label></div>
- <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Who’s playing</div>${ps.length?`<div class="ticks">${ps.map(([id,p])=>`<label><input type="checkbox" name="lu" value="${esc(id)}" checked>${esc(p.num??'')} ${esc(p.name)}</label>`).join('')}</div>`:'<p class="mute" style="margin:0">Add players first under <a href="#players">Players</a>.</p>'}</div>
- <div class="acts"><button class="btn pri">Create match</button>${X().matches.size?'<button type="button" class="btn" data-act="newm">Cancel</button>':''}</div></form>`;
-}
 function renderLive(){
  const el=$('#v-live');if(S.loading){el.innerHTML='<p class="mute">Loading your club…</p>';return}
  const x=X();const m=x.matches.get(S.cur);
- if(!m||S.newOpen){
-  if(m||canLog()&&x.players.size){el.innerHTML=(!m?'<h2 style="margin-bottom:16px">Ready for kick-off?</h2>':'')+matchForm();return}
-  el.innerHTML=canLog()?`<div class="start"><h2>Start your season</h2><ol><li><b>1</b><p><a href="#players">Add your squad</a>: name, shirt number and position for each player.</p></li><li><b>2</b><p>Create a match here: opponent, date and who\u2019s playing.</p></li><li><b>3</b><p>Press Kick-off, then tap a player and what he did. Everyone with the link sees it live.</p></li></ol><div class="acts"><a class="btn pri" href="#players" style="display:inline-flex;align-items:center;text-decoration:none">Add players</a></div></div>`
-   :'<div class="start"><h2>No matches yet</h2><p class="mute">The live scoreboard and match log appear here as soon as a stat-keeper starts a match.</p></div>';return}
- const E=evs(S.cur);const [us,them]=score(S.cur);const lu=new Set(m.lu||[]);const c=clk(S.cur);const P=poss(S.cur);const tot=P.u+P.t;const up=tot?Math.round(P.u/tot*100):50;
- const ps=[...x.players.entries()].filter(([id,p])=>!p.arch||lu.has(id)).sort((a,b)=>(lu.has(b[0])-lu.has(a[0]))||byNum(a,b));
+ if(!m){
+  el.innerHTML=canLog()&&x.players.size?`<div class="start"><h2>Ready for kick-off?</h2><p class="mute">Set up a training game between two teams from your squad, or a game against another club.</p><div class="acts"><button class="btn pri" data-act="newm">Set up a match</button></div></div>`
+  :canLog()?`<div class="start"><h2>Start your season</h2><ol><li><b>1</b><p><a href="#players">Add your squad</a>: name, shirt number and position for each player.</p></li><li><b>2</b><p>Set up a match: a training game between two teams from your squad, or a game against another club.</p></li><li><b>3</b><p>Press Kick-off, then tap a player and what he did. Everyone with the link sees it live.</p></li></ol><div class="acts"><a class="btn pri" href="#players" style="display:inline-flex;align-items:center;text-decoration:none">Add players</a></div></div>`
+  :'<div class="start"><h2>No matches yet</h2><p class="mute">The live scoreboard and match log appear here as soon as a stat-keeper starts a match.</p></div>';return}
+ const tr=kindOf(m)==='train',A=nameA(m),B=nameB(m);
+ const E=evs(S.cur);const [sa,sb]=score(S.cur);const lu=new Set(m.lu||[]);const c=clk(S.cur);const P=poss(S.cur);const tot=P.u+P.t;const up=tot?Math.round(P.u/tot*100):50;
+ const active=[...x.players.entries()].filter(([id,p])=>!p.arch||lu.has(id)).sort(byNum);
+ const groups=tr?[[A,active.filter(([id])=>lu.has(id)&&sideOf(m,id)==='a'),1],[B,active.filter(([id])=>lu.has(id)&&sideOf(m,id)==='b'),1],['Bench',active.filter(([id])=>!lu.has(id))]]
+  :[['Squad',active.filter(([id])=>lu.has(id)),1],['Bench',active.filter(([id])=>!lu.has(id))]];
  const cnt=new Map();for(const e of E)if(e.p){const o=cnt.get(e.p)||{n:0,g:0,a:0};o.n++;if(e.k==='g')o.g++;if(e.k==='a')o.a++;cnt.set(e.p,o)}
- const lg=canLog();const selP=S.sel&&pl(S.sel);
- el.innerHTML=`<div class="live"><div style="display:grid;gap:18px">
- <div class="board"><div class="mrow"><select id="msel" aria-label="Match">${mlist().map(([id,mm])=>`<option value="${esc(id)}"${id===S.cur?' selected':''}>${fdate(mm.date)} · vs ${esc(mm.opp)}${mm.fin?' (FT)':''}</option>`).join('')}</select>${lg?'<button class="ghost" data-act="newm">+ New match</button>':''}</div>
-  <div class="score"><div class="tm">${esc(x.club||'History United')}</div><div class="big">${us}–${them}</div><div class="tm">${esc(m.opp)}</div></div>
+ const lg=canLog();const selP=S.sel&&pl(S.sel);const possOn=v=>S.possSide===v&&S.possMid===S.cur;
+ const shirt=([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};const on=lu.has(id);return `<button class="shirt${S.sel===id?' sel':''}${on?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span>${on&&(k.g||k.a)?`<em>${[k.g?k.g+'G':'',k.a?k.a+'A':''].filter(Boolean).join(' ')}</em>`:''}<small>${on?`${k.n} ${k.n===1?'action':'actions'}`:(lg?'Tap to bring on':'Not playing')}</small></button>`};
+ const squad=active.length?groups.filter(([,ids,keep])=>ids.length||keep).map(([t,ids],i)=>`<div class="sqg"><div class="sechd"><h3>${esc(t)}${tr&&i<2?` <span class="mute">${i?sb:sa}</span>`:''}</h3>${i===0?`<span class="mute">${lg?'Tap a player, then what he did':'Actions this match'}</span>`:''}</div>${ids.length?`<div class="squad">${ids.map(shirt).join('')}</div>`:`<p class="mute empty-sm">${lg?'Nobody yet. Tap a player on the bench, or use Edit match.':'Nobody yet.'}</p>`}</div>`).join('')
+  :'<p class="mute">No players yet. Add them under <a href="#players">Players</a>.</p>';
+ el.innerHTML=`<div class="live"><div style="display:grid;gap:22px">
+ <div class="board"><div class="mrow"><select id="msel" aria-label="Match">${mlist().map(([id,mm])=>`<option value="${esc(id)}"${id===S.cur?' selected':''}>${fdate(mm.date)} · ${esc(mtitle(mm))}${mm.fin?' (FT)':''}</option>`).join('')}</select>${lg?`<span class="bacts"><button class="ghost" data-act="editm">Edit match</button><button class="ghost" data-act="newm">+ New match</button></span>`:''}</div>
+  <div class="score"><div class="tm">${esc(A)}</div><div class="big">${sa}–${sb}</div><div class="tm">${esc(B)}</div></div>
+  ${tr?'<div class="kind">Training</div>':''}
   <div class="clock"><span class="t" id="clockT">${mmss(secs(S.cur))}</span>${lg?`<button class="cbtn" data-act="clock">${c.run?'Pause':(c.base?'Resume':'Kick-off')}</button><button class="cbtn alt" data-act="creset">${S.confirm==='clk'?'Tap again to reset':'Reset'}</button>`:''}</div>
-  <div class="poss"><div class="mrow" style="font-size:14px"><span>Possession <b id="possU">${up}%</b></span><span id="possT">${100-up}%</span></div><div class="pbar"><i id="possBar" style="width:${up}%"></i></div>
-  ${lg?`<div class="pbtns"><button data-act="poss" data-s="u" class="${S.possSide==='u'&&S.possMid===S.cur?'on':''}">Our ball</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${S.possSide==='t'&&S.possMid===S.cur?'on':''}">Their ball</button></div>`:''}</div>
+  <div class="poss"><div class="mrow"><span>${esc(A)} <b id="possU">${up}%</b></span><span><b id="possT">${100-up}%</b> ${esc(B)}</span></div><div class="pbar"><i id="possBar" style="width:${up}%"></i></div>
+  ${lg?`<div class="pbtns"><button data-act="poss" data-s="u" class="${possOn('u')?'on':''}" title="${esc(A)} has the ball">${esc(A)}</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${possOn('t')?'on':''}" title="${esc(B)} has the ball">${esc(B)}</button></div>`:''}</div>
  </div>
- <div><div class="sechd"><h3>Squad</h3><span class="mute" style="font-size:14px">${lg?'Tap a player, then what he did':'Actions this match'}</span></div>
- <div class="squad">${ps.length?ps.map(([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};return `<button class="shirt${S.sel===id?' sel':''}${lu.has(id)?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span>${lu.has(id)&&(k.g||k.a)?`<em>${[k.g?k.g+'G':'',k.a?k.a+'A':''].filter(Boolean).join(' ')}</em>`:''}<small>${lu.has(id)?`${k.n} ${k.n===1?'action':'actions'}`:'Bench: tap to bring on'}</small></button>`}).join(''):'<p class="mute">No players yet. Add them under <a href="#players">Players</a>.</p>'}</div></div>
+ ${squad}
  </div>
- <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}`:'Tap a player to start logging'}</div>
-  ${GROUPS.map(gr=>`<div class="grp"><h4>${gr}</h4><div class="keys">${EV.filter(e=>e.grp===gr&&!e.hide).map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.l}</button>`).join('')}</div></div>`).join('')}
+ <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}${tr&&lu.has(S.sel)?` <span class="whot">${esc(sideOf(m,S.sel)==='a'?A:B)}</span>`:''}`:'Tap a player to start logging'}</div>
+  ${GROUPS.map(gr=>{const ks=EV.filter(e=>e.grp===gr&&!e.hide&&!(e.team&&tr));return ks.length?`<div class="grp"><h4>${gr}</h4><div class="keys">${ks.map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.team?'Goal for '+esc(B):e.l}</button>`).join('')}</div></div>`:''}).join('')}
  </div>`:''}
  <div class="feed"><div class="sechd"><h3>Match log</h3>${lg?'<button class="btn sm" data-act="undo">Undo last</button>':''}</div>
- ${E.length?`<ol>${E.slice(-14).reverse().map(e=>{const d=EVK[e.k]||{l:e.k,tone:'neu'};return `<li class="${d.tone}"><span class="num mute">${e.m!=null?e.m+"′":'–'}</span><span><span class="dot"></span><b>${esc(d.l)}</b>${e.p?' · '+esc(pname(e.p)):''}</span>${e.mine&&lg?`<button class="x" data-act="del" data-i="${esc(e.i)}" aria-label="Delete">×</button>`:'<span></span>'}</li>`}).join('')}</ol>${E.length>14?`<p class="mute" style="font-size:14px">Showing the latest 14 of ${E.length}. Full match numbers are under Matches.</p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}</div></div></div>`;
+ ${E.length?`<ol>${E.slice(-14).reverse().map(e=>{const d=EVK[e.k]||{l:e.k,tone:'neu'};const lab=e.k==='og'?'Goal for '+B:d.l;return `<li class="${d.tone}"><span class="num mute">${e.m!=null?e.m+"′":'–'}</span><span><span class="dot"></span><b>${esc(lab)}</b>${e.p?' · '+esc(pname(e.p)):''}</span>${e.mine&&lg?`<button class="x" data-act="del" data-i="${esc(e.i)}" aria-label="Delete">×</button>`:'<span></span>'}</li>`}).join('')}</ol>${E.length>14?`<p class="mute" style="font-size:14px">Showing the latest 14 of ${E.length}. Full numbers are under Matches.</p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}</div></div></div>`;
 }
 function leaders(mids,per){
  if(!X().matches.size)return '';const rows=rowsFor(mids,false);if(!rows.length)return '';const minPa=mids.length>1?20:8;
@@ -503,48 +567,57 @@ function leaders(mids,per){
 }
 function renderPlayers(){
  const el=$('#v-players');if(S.loading){el.innerHTML='<p class="mute">Loading…</p>';return}
- const x=X();if(S.scope!=='all'&&!x.matches.has(S.scope))S.scope='all';
- const mids=S.scope==='all'?[...x.matches.keys()]:[S.scope];const per=S.per&&S.scope==='all';
+ const x=X();if(!aggScope()&&!x.matches.has(S.scope))S.scope='all';
+ const mids=scopeMids();const per=S.per&&aggScope();const L=mlist();const nG=gamesOf(L).length,nT=trainsOf(L).length;
  const lg=(S.demo&&S.db&&S.canWrite)||(!S.demo&&S.canWrite&&S.db)||!S.db;
  el.innerHTML=`<div class="sechd"><h2>Player stats</h2><span class="mute">${x.players.size} ${x.players.size===1?'player':'players'}, ${x.matches.size} ${x.matches.size===1?'match':'matches'}</span></div>
- <div class="ctrl"${x.players.size?'':' hidden'}><select id="scope" aria-label="Which matches"><option value="all">Whole season</option>${mlist().map(([id,m])=>`<option value="${esc(id)}"${S.scope===id?' selected':''}>${fdate(m.date)} vs ${esc(m.opp)}</option>`).join('')}</select>
- ${S.scope==='all'?`<div class="seg"><button data-act="per" data-v="0" class="${per?'':'on'}">Totals</button><button data-act="per" data-v="1" class="${per?'on':''}">Per match</button></div>`:''}
+ <div class="ctrl"${x.players.size?'':' hidden'}><select id="scope" aria-label="Which matches"><option value="all">Whole season</option>${nG&&nT?`<option value="games"${S.scope==='games'?' selected':''}>Games against other teams</option><option value="train"${S.scope==='train'?' selected':''}>Training games</option>`:''}${L.map(([id,m])=>`<option value="${esc(id)}"${S.scope===id?' selected':''}>${fdate(m.date)} · ${esc(mtitle(m))}</option>`).join('')}</select>
+ ${aggScope()?`<div class="seg"><button data-act="per" data-v="0" class="${per?'':'on'}">Totals</button><button data-act="per" data-v="1" class="${per?'on':''}">Per match</button></div>`:''}
  <button class="btn" data-act="csv">Copy as CSV</button></div>
  ${leaders(mids,per)}${tableHTML(mids,per)}
  <p class="mute" style="font-size:14px"${x.players.size?'':' hidden'}>Tap a column to sort, tap a player for his profile. Bold marks the best in each column.</p>
  ${lg?`<form class="form" id="fplayer" style="margin-top:22px"><h3>Add a player</h3><div class="row2"><label>Name<input type="text" id="pname" name="pname" maxlength="30" placeholder="e.g. Andrei T."></label><label>Shirt number<input type="number" id="pnum" name="pnum" min="0" max="99"></label><label>Position<select id="ppos" name="ppos">${POS.map(p=>`<option${p==='MID'?' selected':''}>${p}</option>`).join('')}</select></label></div><div class="acts"><button class="btn pri">Add player</button></div></form>`:''}`;
 }
-function teamBars(d,games){
+function teamBars(d,games,train){
  const g=Math.max(games,1),r1=v=>n1(Math.round(v/g*10)/10);
- const F=[['Goals scored',d.g],['Goals conceded',d.og],['Shots',d.sh],['Chances created',d.cc],['Ball losses',d.loss],['Recoveries',d.rec],['Tackles won',d.tw],['Fouls made',d.fc]];
- const P=[['Possession',d.poss],['Pass accuracy',d.pp],['Shot accuracy',d.sa],['Dribble success',d.dp],['Tackle success',d.tp]];
+ const F=train?[['Goals',d.g+d.own],['Shots',d.sh],['Chances created',d.cc],['Excellent passes',d.xp],['Ball losses',d.loss],['Recoveries',d.rec],['Tackles won',d.tw],['Fouls made',d.fouls]]
+  :[['Goals scored',d.g],['Goals conceded',d.og],['Shots',d.sh],['Chances created',d.cc],['Ball losses',d.loss],['Recoveries',d.rec],['Tackles won',d.tw],['Fouls made',d.fouls]];
+ const P=(train?[]:[['Possession',d.poss]]).concat([['Pass accuracy',d.pp],['Shot accuracy',d.sa],['Dribble success',d.dp],['Tackle success',d.tp]]);
  return `<div class="tfig">${F.map(([l,v])=>`<div><b>${r1(v)}</b><small>${l}</small></div>`).join('')}</div><div class="bars">${P.map(([l,v])=>`<div class="bar"><span>${l}</span><span class="tr"><i style="width:${v==null?0:(v*100).toFixed(1)}%"></i></span><b>${pct(v)}</b></div>`).join('')}</div>`;
 }
+function compareHTML(mid){const m=X().matches.get(mid);const A=sideTeam(mid,'a'),B=sideTeam(mid,'b');const [sa,sb]=score(mid);const P=poss(mid);const tot=P.u+P.t;
+ const rows=[['Goals',sa,sb],['Shots',A.sh,B.sh],['On target',A.on,B.on],['Chances created',A.cc,B.cc],['Pass accuracy',A.pp,B.pp,1],['Excellent passes',A.xp,B.xp],['Dribbles won',A.dw,B.dw],['Ball losses',A.loss,B.loss,0,1],['Tackles won',A.tw,B.tw],['Fouls made',A.fouls,B.fouls,0,1],['Possession',tot?P.u/tot:null,tot?P.t/tot:null,1]];
+ return `<table class="cmp"><thead><tr><th>${esc(nameA(m))}</th><th></th><th>${esc(nameB(m))}</th></tr></thead><tbody>${rows.map(([l,a,b,isP,low])=>{const f=v=>isP?pct(v):n1(v);const w=a==null||b==null||a===b?0:((a>b)!==!!low?1:2);return `<tr><td class="${w===1?'hi':''}">${f(a)}</td><td>${l}</td><td class="${w===2?'hi':''}">${f(b)}</td></tr>`}).join('')}</tbody></table>`}
 function renderMatches(){
  const el=$('#v-matches');if(S.loading){el.innerHTML='<p class="mute">Loading…</p>';return}
- const x=X();const L=mlist();let W=0,Dr=0,Lo=0,GF=0,GA=0;for(const [id] of L){const [u,t]=score(id);GF+=u;GA+=t;if(u>t)W++;else if(u<t)Lo++;else Dr++}
- const td=team(L.map(l=>l[0]));const lg=canLog();
+ const x=X();const L=mlist();const G=gamesOf(L),T=trainsOf(L);let W=0,Dr=0,Lo=0,GF=0,GA=0;for(const id of G){const [u,t]=score(id);GF+=u;GA+=t;if(u>t)W++;else if(u<t)Lo++;else Dr++}
+ let TG=0;for(const id of T){const [a,b]=score(id);TG+=a+b}
+ const lg=canLog();
+ const rec=G.length?`<div class="rec"><div><b>${G.length}</b><small>Played</small></div><div><b>${W}</b><small>Won</small></div><div><b>${Dr}</b><small>Drawn</small></div><div><b>${Lo}</b><small>Lost</small></div><div><b>${GF}</b><small>Scored</small></div><div><b>${GA}</b><small>Conceded</small></div></div>${T.length?`<p class="mute recnote">Against other teams. Plus ${T.length} training ${T.length===1?'game':'games'} with ${TG} ${TG===1?'goal':'goals'}.</p>`:''}`
+  :T.length?`<div class="rec rec3"><div><b>${T.length}</b><small>Training ${T.length===1?'game':'games'}</small></div><div><b>${TG}</b><small>Goals</small></div><div><b>${n1(Math.round(TG/T.length*10)/10)}</b><small>Goals per game</small></div></div>`:'';
  el.innerHTML=`<div class="sechd"><h2>Matches and team stats</h2>${lg&&L.length?'<button class="btn pri" data-act="newm">+ New match</button>':''}</div>
- ${S.newOpen||!L.length?(lg?matchForm():'<p class="empty">No matches yet. Results and team stats appear here after the first match.</p>'):''}
- ${L.length?`<div class="rec"><div><b>${L.length}</b><small>Played</small></div><div><b>${W}</b><small>Won</small></div><div><b>${Dr}</b><small>Drawn</small></div><div><b>${Lo}</b><small>Lost</small></div><div><b>${GF}</b><small>Scored</small></div><div><b>${GA}</b><small>Conceded</small></div></div>
- <div class="teamgrid"><div><h3 style="margin-bottom:10px">Team per match, season</h3>${teamBars(td,L.length)}</div>
- <div><h3 style="margin-bottom:10px">Results</h3><div class="mlist">${L.map(([id,m])=>{const [u,t]=score(id);const r=!m.fin?'live':u>t?'W':u<t?'L':'D';const open=S.openM===id;
-  return `<div class="mitem"><button class="mhead" data-act="openm" data-m="${esc(id)}" aria-expanded="${open}"><span class="mute num">${fdate(m.date)}</span><span class="opp">vs ${esc(m.opp)}</span><span class="res ${r}">${u}–${t}${r==='live'?'<small>Live</small>':''}</span></button>
-  ${open?`<div class="mbody"><div>${teamBars(team([id]),1)}</div>${tableHTML([id],false)}
-  ${lg?`<div class="acts"><button class="btn pri" data-act="golive" data-m="${esc(id)}">Open in live logger</button><button class="btn" data-act="fin" data-m="${esc(id)}">${m.fin?'Reopen match':'Mark full time'}</button><button class="btn warn" data-act="delm" data-m="${esc(id)}">${S.confirm==='m'+id?'Tap again to delete for good':'Delete match'}</button></div>`:''}</div>`:''}</div>`}).join('')}</div></div></div>`:''}`;
+ ${!L.length?(lg?`<div class="start"><p class="mute">No matches yet. Set up a training game or a game against another club and it will show up here.</p><div class="acts"><button class="btn pri" data-act="newm">Set up a match</button></div></div>`:'<p class="empty">No matches yet. Results and team stats appear here after the first match.</p>'):''}
+ ${L.length?`${rec}
+ <div class="teamgrid"><div><h3 style="margin-bottom:10px">${G.length?'Per game against other teams':'Per training game, whole squad'}</h3>${G.length?teamBars(team(G),G.length,false):teamBars(team(T),T.length,true)}</div>
+ <div><h3 style="margin-bottom:10px">Results</h3><div class="mlist">${L.map(([id,m])=>{const tr=kindOf(m)==='train';const [u,t]=score(id);const r=!m.fin?'live':tr?'T':u>t?'W':u<t?'L':'D';const open=S.openM===id;
+  return `<div class="mitem"><button class="mhead" data-act="openm" data-m="${esc(id)}" aria-expanded="${open}"><span class="mute num">${fdate(m.date)}</span><span class="opp"><span class="ot">${esc(mtitle(m))}</span>${tr?'<small>Training</small>':''}</span><span class="res ${r}">${u}–${t}${r==='live'?'<small>Live</small>':''}</span></button>
+  ${open?`<div class="mbody">${tr?compareHTML(id):`<div>${teamBars(team([id]),1,false)}</div>`}${tableHTML([id],false)}
+  ${lg?`<div class="acts"><button class="btn pri" data-act="golive" data-m="${esc(id)}">Open in live logger</button><button class="btn" data-act="editm" data-m="${esc(id)}">Edit match</button><button class="btn" data-act="fin" data-m="${esc(id)}">${m.fin?'Reopen match':'Mark full time'}</button><button class="btn warn" data-act="delm" data-m="${esc(id)}">${S.confirm==='m'+id?'Tap again to delete for good':'Delete match'}</button></div>`:''}</div>`:''}</div>`}).join('')}</div></div></div>`:''}`;
 }
 function renderGuide(){
  const el=$('#v-guide');
  el.innerHTML=`<div class="guide"><div><h2>Stat guide</h2><p>These definitions follow the ones professional data providers use, trimmed to what one person can reliably see from the touchline. Agree on them as a group before the season, so the numbers mean the same thing whoever is keeping stats.</p></div>
  <div><h3 style="margin-bottom:8px">What each button means</h3><table class="gtbl stack"><thead><tr><th>Stat</th><th>Counts when…</th><th>Impact</th></tr></thead><tbody>${EV.map(e=>`<tr><td data-l="Stat">${e.l}</td><td data-l="Counts when">${esc(e.d)}</td><td data-l="Impact"><span class="tag ${e.tone}">${e.w>0?'+':''}${e.w}</span></td></tr>`).join('')}</tbody></table></div>
  <div><h3 style="margin-bottom:8px">Numbers worked out for you</h3><table class="gtbl stack"><thead><tr><th>Figure</th><th>How it’s calculated</th></tr></thead><tbody>
- <tr><td data-l="Figure">Pass %</td><td data-l="How">Good passes ÷ (good + bad passes)</td></tr>
+ <tr><td data-l="Figure">Pass %</td><td data-l="How">(Good + excellent passes) ÷ (good + excellent + bad passes)</td></tr>
  <tr><td data-l="Figure">Shot accuracy</td><td data-l="How">(Goals + shots on target) ÷ all shots</td></tr>
  <tr><td data-l="Figure">Dribble / tackle success</td><td data-l="How">Won ÷ attempted</td></tr>
  <tr><td data-l="Figure">Chances created</td><td data-l="How">Assists + key passes</td></tr>
  <tr><td data-l="Figure">Ball losses</td><td data-l="How">Bad passes + dribbles lost + lost balls: every way he gave it away</td></tr>
  <tr><td data-l="Figure">Defensive actions</td><td data-l="How">Tackles won + interceptions + blocks + recoveries (shown as “Ball winner”)</td></tr>
- <tr><td data-l="Figure">Possession</td><td data-l="How">Time on the “Our ball” clock ÷ time on both team clocks</td></tr>
+ <tr><td data-l="Figure">Possession</td><td data-l="How">Time on the first team’s ball clock ÷ time on both teams’ clocks</td></tr>
+ <tr><td data-l="Figure">Training games</td><td data-l="How">Count towards every player’s stats like any other match. Won, drawn and lost only count games against other teams.</td></tr>
+ <tr><td data-l="Figure">Fouls</td><td data-l="How">Fouls made + handballs</td></tr>
  <tr><td data-l="Figure">Impact</td><td data-l="How">Each action times its weight above, added up. A rough guide to who influenced the game, not a verdict: defenders and keepers do fewer, quieter things than strikers.</td></tr>
  <tr><td data-l="Figure">Per match</td><td data-l="How">Season total ÷ matches played, so someone who missed games isn’t penalised</td></tr></tbody></table></div>
  <div><h3 style="margin-bottom:8px">Tips for whoever’s on the sideline</h3><ul>
@@ -557,10 +630,32 @@ function renderGuide(){
  <ul class="mlist" style="list-style:none;padding:0;max-width:560px">${S.access.keepers.length?S.access.keepers.map(k=>`<li class="mitem" style="display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 14px"><span style="overflow-wrap:anywhere">${esc(k)}</span><button class="x" data-act="rmkeeper" data-e="${esc(k)}" aria-label="Remove ${esc(k)}">×</button></li>`).join(''):'<li class="mute">No stat-keepers yet besides you.</li>'}</ul>
  <form class="form" id="fkeeper" style="margin-top:12px"><label>Add a stat-keeper (Google account email)<input type="text" id="kemail" name="kemail" inputmode="email" autocomplete="off" placeholder="friend@gmail.com"></label><div class="acts"><button class="btn pri">Add</button></div></form></div>`:''}</div>`;
 }
+function matchSheet(d){
+ const tr=d.kind==='train';const x=X();
+ const ps=[...x.players.entries()].filter(([id,p])=>!p.arch||(d.side[id]&&d.side[id]!=='x')).sort(byNum);
+ const nA=tr?(d.ta||'Team A'):(d.ga||clubName()),nB=tr?(d.tb||'Team B'):(d.gb||'Opponent');
+ const counts=tr?[ps.filter(([id])=>d.side[id]==='a').length,ps.filter(([id])=>d.side[id]==='b').length]:[ps.filter(([id])=>d.side[id]&&d.side[id]!=='x').length];
+ return `<div class="mrow"><h2>${d.id?'Edit match':'New match'}</h2><button class="x" data-act="close" aria-label="Close">×</button></div>
+ <form id="fm" class="mform">
+  <div class="seg wide" role="group" aria-label="Kind of match"><button type="button" data-act="mkind" data-v="train" class="${tr?'on':''}" aria-pressed="${tr}">Training</button><button type="button" data-act="mkind" data-v="game" class="${tr?'':'on'}" aria-pressed="${!tr}">Against another team</button></div>
+  <p class="mute hint">${tr?'Two teams picked from your squad, like Team A v Team B. Every player’s stats count.':'Your squad against another club, for example at a tournament. Counts towards won, drawn and lost.'}</p>
+  <div class="row2"><label>${tr?'First team':'Our team'}<input type="text" name="na" value="${esc(tr?d.ta:d.ga)}" placeholder="${esc(tr?'Team A':clubName())}" maxlength="30"></label><label>${tr?'Second team':'Opponent'}<input type="text" name="nb" value="${esc(tr?d.tb:d.gb)}" placeholder="${tr?'Team B':'e.g. Riverside FC'}" maxlength="30"></label></div>
+  <label class="dt">Date<input type="date" name="date" value="${esc(d.date)}"></label>
+  <div><div class="sechd"><h3>Who’s playing <span class="mute">${tr?`${counts[0]} v ${counts[1]}`:counts[0]}</span></h3>${tr&&ps.length?'<button type="button" class="ghost" data-act="msplit">Split evenly</button>':''}</div>
+  ${!ps.length?'<p class="mute">Add players first under <a href="#players">Players</a>.</p>'
+   :tr?`<div class="plist">${ps.map(([id,p])=>{const v=d.side[id]||'x';return `<div class="prow"><span class="pn"><i>${esc(p.num??'')}</i>${esc(p.name)}</span><div class="seg sm" role="group" aria-label="${esc(p.name)}">${[['a',nA],['b',nB],['x','Out']].map(([k,l])=>`<button type="button" data-act="mside" data-p="${esc(id)}" data-v="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}</div>`
+   :`<div class="ticks">${ps.map(([id,p])=>`<label><input type="checkbox" class="ming" data-p="${esc(id)}"${d.side[id]&&d.side[id]!=='x'?' checked':''}>${esc(p.num??'')} ${esc(p.name)}</label>`).join('')}</div>`}
+  </div>
+  <div class="acts"><button type="button" class="btn pri" data-act="savem">${d.id?'Save changes':'Create match'}</button><button type="button" class="btn" data-act="close">Cancel</button></div>
+ </form>`;
+}
 function renderSheet(){
  const sh=$('#sheet'),inn=$('#sheetIn');if(!S.sheet){sh.hidden=true;sh.classList.remove('side');return}
  const x=X();sh.hidden=false;
- if(S.sheet.t==='assist'){const m=x.matches.get(S.cur);const lu=(m&&m.lu||[]).filter(p=>p!==S.sheet.p&&pl(p));
+ if(S.sheet.t==='match'){sh.classList.remove('side');inn.innerHTML=matchSheet(S.sheet.d);return}
+ if(S.sheet.t==='side'){const m=x.matches.get(S.cur);sh.classList.remove('side');
+  inn.innerHTML=`<h3>Which team does ${esc(pname(S.sheet.p))} join?</h3><div class="acts"><button class="btn pri" data-act="setside" data-v="a">${esc(nameA(m))}</button><button class="btn pri" data-act="setside" data-v="b">${esc(nameB(m))}</button><button class="btn" data-act="close">Cancel</button></div>`;return}
+ if(S.sheet.t==='assist'){const m=x.matches.get(S.cur);const sd=sideOf(m,S.sheet.p);const lu=(m&&m.lu||[]).filter(p=>p!==S.sheet.p&&pl(p)&&sideOf(m,p)===sd);
   sh.classList.remove('side');
   inn.innerHTML=`<h3>Goal for ${esc(pname(S.sheet.p))}! Who assisted?</h3><div class="squad">${lu.map(p=>`<button class="shirt" data-act="assist" data-p="${esc(p)}"><b>${esc(pl(p).num??'–')}</b><span>${esc(pname(p))}</span></button>`).join('')}</div><div class="acts"><button class="btn pri" data-act="assist" data-p="">No assist</button><button class="btn" data-act="close">Cancel</button></div>`;
   inn.querySelector('button')?.focus();return}
@@ -577,7 +672,7 @@ function renderSheet(){
  inn.innerHTML=`<div class="mrow"><div class="phead"><span class="no">${esc(P.num??'–')}</span><div><h2>${esc(P.name)}</h2><span class="mute">${esc(P.pos||'')}${P.arch?' · not in active squad':''}</span></div></div><button class="x" data-act="close" aria-label="Close">×</button></div>
  <div class="kfig"><div><b>${d.apps}</b><small>Matches</small></div><div><b>${d.g}</b><small>Goals</small></div><div><b>${d.a}</b><small>Assists</small></div><div><b>${pct(d.pp)}</b><small>Pass accuracy</small></div><div><b>${n1(Math.round(d.def/g*10)/10)}</b><small>Def. actions / match</small></div><div><b>${n1(Math.round(d.imp/g*10)/10)}</b><small>Impact / match</small></div></div>
  <div><h3 style="margin-bottom:4px">Per match vs the squad</h3><p class="mute" style="margin:0 0 10px;font-size:14px">The line marks the squad average.</p><div class="bars">${M.map(([l,f,isP,low])=>{const v=c?f(d):null,a=avg(f),top=isP?1:mx(f);const w=v==null||!top?0:v/top*100,aw=a==null||!top?null:a/top*100;return `<div class="bar${low?' lowgood':''}"><span>${l}</span><span class="tr"><i style="width:${Math.min(100,w).toFixed(1)}%"></i>${aw!=null?`<u style="left:${Math.min(99,aw).toFixed(1)}%"></u>`:''}</span><b>${isP?pct(v):n1(v==null?null:Math.round(v*10)/10)}</b></div>`}).join('')}</div></div>
- <div><h3 style="margin-bottom:8px">Match by match</h3>${hist.length?`<div class="bars">${hist.map(h=>{const m=x.matches.get(h.mid);return `<div class="bar"><span>${fdate(m.date)} ${esc(m.opp)}</span><span class="tr"><i style="width:${(Math.max(0,h.d.imp)/hmax*100).toFixed(1)}%"></i></span><b>${n1(h.d.imp)}</b></div>`}).join('')}</div><p class="mute" style="font-size:14px;margin:6px 0 0">Impact score in each match.</p>`:'<p class="mute">No matches yet.</p>'}</div>
+ <div><h3 style="margin-bottom:8px">Match by match</h3>${hist.length?`<div class="bars">${hist.map(h=>{const m=x.matches.get(h.mid);return `<div class="bar"><span>${fdate(m.date)} ${esc(kindOf(m)==='train'?'Training':'vs '+nameB(m))}</span><span class="tr"><i style="width:${(Math.max(0,h.d.imp)/hmax*100).toFixed(1)}%"></i></span><b>${n1(h.d.imp)}</b></div>`}).join('')}</div><p class="mute" style="font-size:14px;margin:6px 0 0">Impact score in each match.</p>`:'<p class="mute">No matches yet.</p>'}</div>
  ${ed?`<form id="pedit" class="form"><h3>Edit player</h3><div class="row2"><label>Name<input type="text" id="ename" name="ename" value="${esc(P.name)}" maxlength="30"></label><label>Number<input type="number" id="enum" name="enum" value="${esc(P.num??'')}" min="0" max="99"></label><label>Position<select id="epos" name="epos">${POS.map(p=>`<option${p===P.pos?' selected':''}>${p}</option>`).join('')}</select></label></div><div class="acts"><button type="button" class="btn pri" data-act="savep">Save</button><button type="button" class="btn" data-act="archp">${P.arch?'Return to squad':'Remove from squad'}</button></div></form>`:''}`;
 }
 function tick(){
