@@ -21,9 +21,9 @@ It is a single static page (`index.html`) hosted on GitHub Pages, with data stor
 
 The values in `config.js` are visible to anyone who opens the page, and that is fine: they only identify the project. Protection comes from the security rules, which run on Google's servers. Editing the page in a browser cannot get around them.
 
-Until `config.js` is filled in, the page runs in demo mode with sample data and saves nothing.
+Live site: <https://davidradulescu.github.io/club-stats/> (Firebase project `club-stats`, admin `elefantelul123@gmail.com`). If `config.js` is ever emptied, the page falls back to demo mode with sample data and saves nothing.
 
-## Setting up Firebase (one time)
+## Setting up Firebase (already done for this repo; here for reference)
 
 1. Go to <https://console.firebase.google.com>, click **Create a project**, and give it a name (e.g. `club-stats`). Google Analytics is not needed.
 2. **Add a web app**: on the project overview, click the `</>` (Web) icon, give it a nickname, skip Firebase Hosting, and click **Register app**. Copy the `firebaseConfig` values into `config.js`.

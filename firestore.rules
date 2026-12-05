@@ -4,8 +4,8 @@ rules_version = '2';
 //   - Anyone with the link can READ players, matches, match logs and the club name.
 //   - Only the admin, and the Google accounts the admin lists in config/access, can WRITE.
 //   - Only the admin can change the stat-keeper list.
-// Replace ADMIN_EMAIL_HERE with the admin's Google account email (lower case), then publish
-// these rules in Firebase console -> Firestore Database -> Rules.
+// The admin is set below. After changing this file, publish it in
+// Firebase console -> Firestore Database -> Rules.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,7 +15,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn() && request.auth.token.email == 'ADMIN_EMAIL_HERE';
+      return signedIn() && request.auth.token.email == 'elefantelul123@gmail.com';
     }
 
     function isKeeper() {
