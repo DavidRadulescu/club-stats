@@ -151,6 +151,13 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 .form input[type=text],.form input[type=date],.form input[type=number],.form select,.mform input[type=text],.mform input[type=date]{font-size:16px;font-weight:400;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:var(--paper)}
 .form input:focus,.form select:focus,.mform input:focus{border-color:var(--ink);outline:none}
 .mform{display:grid;gap:16px}
+.mform input[type=number],.mform select{font-size:16px;font-weight:400;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:var(--paper);width:100%}
+.chk{display:grid!important;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-weight:400!important;font-size:15px!important;border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--neg)}
+.chk .mute{font-size:14px}
+.btn.warndo{background:var(--neg);border-color:var(--neg);color:#fff}
+.acts .push{margin-left:auto}
+.sub{margin:-4px 0 0;font-size:14px}
 .mform .dt{max-width:220px}
 .hint{margin:-6px 0 0;font-size:14px}
 .seg.wide{display:flex;width:100%}.seg.wide button{flex:1 1 0}
@@ -268,6 +275,7 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 .phead .no{font:400 64px/1 var(--serif);color:var(--goldt);min-width:1.3em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--board);color:var(--bink);padding:11px 18px;border-radius:var(--r);font-weight:500;z-index:30;max-width:calc(100% - 32px);text-align:center;border:1px solid var(--bline)}
 .toast[hidden]{display:none}
+#sheet:not([hidden])~.toast{bottom:auto;top:16px}
 </style>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -334,7 +342,8 @@ function ensureOwn(mid){const x=X();if(!x.own.has(mid))x.own.set(mid,{ev:[],poss
 const pl=id=>X().players.get(id);
 const pname=id=>pl(id)?.name||'Unknown';
 const byNum=(a,b)=>(+a[1].num||99)-(+b[1].num||99)||String(a[1].name).localeCompare(b[1].name);
-const mlist=()=>[...X().matches.entries()].sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date))||(b[1].c||0)-(a[1].c||0));
+const mlistAll=()=>[...X().matches.entries()].sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date))||(b[1].c||0)-(a[1].c||0));
+const mlist=()=>mlistAll().filter(([,m])=>!m.removed);
 function pickDefault(){const l=mlist();const open=l.find(m=>!m[1].fin);return (open||l[0]||[null])[0]}
 const clubName=()=>X().club||'History United';
 const kindOf=m=>m&&m.kind==='train'?'train':'game';
@@ -348,7 +357,7 @@ function score(mid){const m=X().matches.get(mid);let a=0,b=0;if(!m)return [0,0];
 const gamesOf=L=>L.filter(([,m])=>kindOf(m)==='game').map(l=>l[0]);
 const trainsOf=L=>L.filter(([,m])=>kindOf(m)==='train').map(l=>l[0]);
 const aggScope=()=>['all','games','train'].includes(S.scope);
-function scopeMids(){const L=mlist();if(S.scope==='all')return L.map(l=>l[0]);if(S.scope==='games')return gamesOf(L);if(S.scope==='train')return trainsOf(L);return [S.scope]}
+function scopeMids(){const L=mlistAll();if(S.scope==='all')return L.map(l=>l[0]);if(S.scope==='games')return gamesOf(L);if(S.scope==='train')return trainsOf(L);return [S.scope]}
 function poss(mid){
  let u=0,t=0;const o=X().own.get(mid);if(o&&o.poss){u=o.poss.u||0;t=o.poss.t||0}
  const running=S.possSide&&S.possMid===mid;
@@ -396,7 +405,7 @@ function rowsFor(mids,per){
  return rows;
 }
 function tableHTML(mids,per){
- const rows=rowsFor(mids,per);if(!rows.length)return '<p class="empty">'+(X().players.size?'No stats for this selection yet.':'No players yet.'+(S.canWrite||!S.db?' Add your squad below and they\u2019ll be listed here.':''))+'</p>';
+ const rows=rowsFor(mids,per);if(!rows.length)return '<p class="empty">'+(X().players.size?'No stats for this selection yet.':'No players yet.'+(S.canWrite||!S.db?' Use + Add player to build your squad.':''))+'</p>';
  const best={};for(const c of COLS){if(['apps','loss','fouls','cards','own'].includes(c.k))continue;let m=-1e9;for(const r of rows){const v=r.d[c.k];if(v!=null&&v>m)m=v}best[c.k]=m>0?m:null}
  return `<div class="scroll"><table class="tbl"><thead><tr><th class="pc" data-act="sort" data-k="name">Player</th>${COLS.map(c=>`<th data-act="sort" data-k="${c.k}" title="${esc(c.t||c.l)}" class="${S.sort===c.k?'on':''}">${c.l}${S.sort===c.k?(S.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${
   rows.map(r=>`<tr data-act="openp" data-p="${esc(r.p)}"><td class="pc"><i>${esc(r.P.num??'')}</i>${esc(r.P.name)}</td>${COLS.map(c=>`<td class="${best[c.k]!=null&&r.d[c.k]===best[c.k]?'hi':''}">${c.f?c.f(r.d):c.pc?pct(r.d[c.k]):n1(r.d[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -455,7 +464,9 @@ function addPlayer(f){
  const name=f.pname.value.trim();if(!name){toast('Give the player a name');return}
  const num=f.pnum.value===''?null:Math.max(0,Math.min(99,parseInt(f.pnum.value,10)||0));const pos=f.ppos.value;
  const id='p'+rid();const p={name,num,pos};
- X().players.set(id,p);put('players/'+id,p);f.reset();render();
+ X().players.set(id,p);put('players/'+id,p);
+ if(S.sheet&&S.sheet.t==='addp'){S.sheet.added.push(name);renderSheet();const i=$('#fplayer input[name=pname]');if(i)i.focus()}else f.reset();
+ toast(name+' added to the squad');render();
 }
 
 document.addEventListener('click',ev=>{
@@ -489,7 +500,13 @@ document.addEventListener('click',ev=>{
  else if(a==='openm'){S.openM=S.openM===b.dataset.m?null:b.dataset.m;S.confirm=null;render()}
  else if(a==='golive'){S.cur=b.dataset.m;S.sel=null;location.hash='#live'}
  else if(a==='fin'){const m=x.matches.get(b.dataset.m);if(!m)return;m.fin=!m.fin;put('matches/'+b.dataset.m,{...m});render()}
- else if(a==='delm'){const id=b.dataset.m;if(S.confirm!=='m'+id){S.confirm='m'+id;render();return}x.matches.delete(id);x.own.delete(id);del('matches/'+id);del('logs/'+id+'_'+WID);if(S.cur===id)S.cur=pickDefault();S.openM=null;S.confirm=null;toast('Match deleted');render()}
+ else if(a==='delm'){S.sheet={t:'delm',id:b.dataset.m||S.cur};renderSheet()}
+ else if(a==='dodelm'){const id=S.sheet&&S.sheet.id,m=x.matches.get(id);if(!m)return;const wipe=!!($('#wipe')&&$('#wipe').checked);
+  const q=Q.get(id);if(q)clearTimeout(q.tm);
+  if(wipe){const docs=new Set([id+'_'+WID]);for(const [did,d] of R.logs)if(d.m===id)docs.add(did);x.matches.delete(id);x.own.delete(id);ownDirty.delete(id);del('matches/'+id);for(const did of docs)del('logs/'+did)}
+  else{m.removed=true;put('matches/'+id,{...m})}
+  if(S.cur===id){S.cur=pickDefault();S.sel=null}S.openM=null;S.sheet=null;renderSheet();toast(wipe?'Match and everything logged in it deleted':'Match deleted. Its stats still count in player totals');render()}
+ else if(a==='addp'){S.sheet={t:'addp',added:[]};renderSheet();setTimeout(()=>{const i=$('#fplayer input[name=pname]');if(i)i.focus()},30)}
  else if(a==='signin'){S.signIn&&S.signIn()}
  else if(a==='signout'){S.signOut&&S.signOut()}
  else if(a==='rmkeeper'){if(S.role!=='owner'||!S.access)return;S.access.keepers=S.access.keepers.filter(k=>k!==b.dataset.e);put('config/access',{...S.access});render()}
@@ -528,7 +545,7 @@ function renderTop(){
 }
 function renderLive(){
  const el=$('#v-live');if(S.loading){el.innerHTML='<p class="mute">Loading your club…</p>';return}
- const x=X();const m=x.matches.get(S.cur);
+ const x=X();const m0=x.matches.get(S.cur);const m=m0&&!m0.removed?m0:null;
  if(!m){
   el.innerHTML=canLog()&&x.players.size?`<div class="start"><h2>Ready for kick-off?</h2><p class="mute">Set up a training game between two teams from your squad, or a game against another club.</p><div class="acts"><button class="btn pri" data-act="newm">Set up a match</button></div></div>`
   :canLog()?`<div class="start"><h2>Start your season</h2><ol><li><b>1</b><p><a href="#players">Add your squad</a>: name, shirt number and position for each player.</p></li><li><b>2</b><p>Set up a match: a training game between two teams from your squad, or a game against another club.</p></li><li><b>3</b><p>Press Kick-off, then tap a player and what he did. Everyone with the link sees it live.</p></li></ol><div class="acts"><a class="btn pri" href="#players" style="display:inline-flex;align-items:center;text-decoration:none">Add players</a></div></div>`
@@ -543,6 +560,7 @@ function renderLive(){
  const shirt=([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};const on=lu.has(id);return `<button class="shirt${S.sel===id?' sel':''}${on?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span>${on&&(k.g||k.a)?`<em>${[k.g?k.g+'G':'',k.a?k.a+'A':''].filter(Boolean).join(' ')}</em>`:''}<small>${on?`${k.n} ${k.n===1?'action':'actions'}`:(lg?'Tap to bring on':'Not playing')}</small></button>`};
  const squad=active.length?groups.filter(([,ids,keep])=>ids.length||keep).map(([t,ids],i)=>`<div class="sqg"><div class="sechd"><h3>${esc(t)}${tr&&i<2?` <span class="mute">${i?sb:sa}</span>`:''}</h3>${i===0?`<span class="mute">${lg?'Tap a player, then what he did':'Actions this match'}</span>`:''}</div>${ids.length?`<div class="squad">${ids.map(shirt).join('')}</div>`:`<p class="mute empty-sm">${lg?'Nobody yet. Tap a player on the bench, or use Edit match.':'Nobody yet.'}</p>`}</div>`).join('')
   :'<p class="mute">No players yet. Add them under <a href="#players">Players</a>.</p>';
+ const addBtn=lg?'<div><button class="btn sm" data-act="addp">+ Add player</button></div>':'';
  el.innerHTML=`<div class="live"><div style="display:grid;gap:22px">
  <div class="board"><div class="mrow"><select id="msel" aria-label="Match">${mlist().map(([id,mm])=>`<option value="${esc(id)}"${id===S.cur?' selected':''}>${fdate(mm.date)} · ${esc(mtitle(mm))}${mm.fin?' (FT)':''}</option>`).join('')}</select>${lg?`<span class="bacts"><button class="ghost" data-act="editm">Edit match</button><button class="ghost" data-act="newm">+ New match</button></span>`:''}</div>
   <div class="score"><div class="tm">${esc(A)}</div><div class="big">${sa}–${sb}</div><div class="tm">${esc(B)}</div></div>
@@ -551,7 +569,7 @@ function renderLive(){
   <div class="poss"><div class="mrow"><span>${esc(A)} <b id="possU">${up}%</b></span><span><b id="possT">${100-up}%</b> ${esc(B)}</span></div><div class="pbar"><i id="possBar" style="width:${up}%"></i></div>
   ${lg?`<div class="pbtns"><button data-act="poss" data-s="u" class="${possOn('u')?'on':''}" title="${esc(A)} has the ball">${esc(A)}</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${possOn('t')?'on':''}" title="${esc(B)} has the ball">${esc(B)}</button></div>`:''}</div>
  </div>
- ${squad}
+ ${squad}${addBtn}
  </div>
  <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}${tr&&lu.has(S.sel)?` <span class="whot">${esc(sideOf(m,S.sel)==='a'?A:B)}</span>`:''}`:'Tap a player to start logging'}</div>
   ${GROUPS.map(gr=>{const ks=EV.filter(e=>e.grp===gr&&!e.hide&&!(e.team&&tr));return ks.length?`<div class="grp"><h4>${gr}</h4><div class="keys">${ks.map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.team?'Goal for '+esc(B):e.l}</button>`).join('')}</div></div>`:''}).join('')}
@@ -570,13 +588,14 @@ function renderPlayers(){
  const x=X();if(!aggScope()&&!x.matches.has(S.scope))S.scope='all';
  const mids=scopeMids();const per=S.per&&aggScope();const L=mlist();const nG=gamesOf(L).length,nT=trainsOf(L).length;
  const lg=(S.demo&&S.db&&S.canWrite)||(!S.demo&&S.canWrite&&S.db)||!S.db;
- el.innerHTML=`<div class="sechd"><h2>Player stats</h2><span class="mute">${x.players.size} ${x.players.size===1?'player':'players'}, ${x.matches.size} ${x.matches.size===1?'match':'matches'}</span></div>
+ const nM=mlist().length;el.innerHTML=`<div class="sechd"><h2>Player stats</h2>${lg?'<button class="btn pri" data-act="addp">+ Add player</button>':''}</div>
+ <p class="mute sub">${x.players.size} ${x.players.size===1?'player':'players'}, ${nM} ${nM===1?'match':'matches'}${!lg&&S.db?'. Only stat-keepers can add players: if that’s you, use Stat-keeper sign-in at the top.':''}</p>
  <div class="ctrl"${x.players.size?'':' hidden'}><select id="scope" aria-label="Which matches"><option value="all">Whole season</option>${nG&&nT?`<option value="games"${S.scope==='games'?' selected':''}>Games against other teams</option><option value="train"${S.scope==='train'?' selected':''}>Training games</option>`:''}${L.map(([id,m])=>`<option value="${esc(id)}"${S.scope===id?' selected':''}>${fdate(m.date)} · ${esc(mtitle(m))}</option>`).join('')}</select>
  ${aggScope()?`<div class="seg"><button data-act="per" data-v="0" class="${per?'':'on'}">Totals</button><button data-act="per" data-v="1" class="${per?'on':''}">Per match</button></div>`:''}
  <button class="btn" data-act="csv">Copy as CSV</button></div>
  ${leaders(mids,per)}${tableHTML(mids,per)}
  <p class="mute" style="font-size:14px"${x.players.size?'':' hidden'}>Tap a column to sort, tap a player for his profile. Bold marks the best in each column.</p>
- ${lg?`<form class="form" id="fplayer" style="margin-top:22px"><h3>Add a player</h3><div class="row2"><label>Name<input type="text" id="pname" name="pname" maxlength="30" placeholder="e.g. Andrei T."></label><label>Shirt number<input type="number" id="pnum" name="pnum" min="0" max="99"></label><label>Position<select id="ppos" name="ppos">${POS.map(p=>`<option${p==='MID'?' selected':''}>${p}</option>`).join('')}</select></label></div><div class="acts"><button class="btn pri">Add player</button></div></form>`:''}`;
+`;
 }
 function teamBars(d,games,train){
  const g=Math.max(games,1),r1=v=>n1(Math.round(v/g*10)/10);
@@ -646,13 +665,24 @@ function matchSheet(d){
    :tr?`<div class="plist">${ps.map(([id,p])=>{const v=d.side[id]||'x';return `<div class="prow"><span class="pn"><i>${esc(p.num??'')}</i>${esc(p.name)}</span><div class="seg sm" role="group" aria-label="${esc(p.name)}">${[['a',nA],['b',nB],['x','Out']].map(([k,l])=>`<button type="button" data-act="mside" data-p="${esc(id)}" data-v="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}</div>`
    :`<div class="ticks">${ps.map(([id,p])=>`<label><input type="checkbox" class="ming" data-p="${esc(id)}"${d.side[id]&&d.side[id]!=='x'?' checked':''}>${esc(p.num??'')} ${esc(p.name)}</label>`).join('')}</div>`}
   </div>
-  <div class="acts"><button type="button" class="btn pri" data-act="savem">${d.id?'Save changes':'Create match'}</button><button type="button" class="btn" data-act="close">Cancel</button></div>
+  <div class="acts"><button type="button" class="btn pri" data-act="savem">${d.id?'Save changes':'Create match'}</button><button type="button" class="btn" data-act="close">Cancel</button>${d.id?`<button type="button" class="btn warn push" data-act="delm" data-m="${esc(d.id)}">Delete match</button>`:''}</div>
  </form>`;
 }
 function renderSheet(){
  const sh=$('#sheet'),inn=$('#sheetIn');if(!S.sheet){sh.hidden=true;sh.classList.remove('side');return}
  const x=X();sh.hidden=false;
  if(S.sheet.t==='match'){sh.classList.remove('side');inn.innerHTML=matchSheet(S.sheet.d);return}
+ if(S.sheet.t==='addp'){sh.classList.remove('side');const ad=S.sheet.added;
+  inn.innerHTML=`<div class="mrow"><h2>Add a player</h2><button class="x" data-act="close" aria-label="Close">×</button></div>
+  <form id="fplayer" class="mform"><label>Name<input type="text" name="pname" maxlength="30" placeholder="e.g. Andrei T." autocomplete="off" enterkeyhint="done"></label>
+  <div class="row2"><label>Shirt number<input type="number" name="pnum" min="0" max="99" inputmode="numeric" placeholder="Optional"></label><label>Position<select name="ppos">${POS.map(p=>`<option${p==='MID'?' selected':''}>${p}</option>`).join('')}</select></label></div>
+  <div class="acts"><button class="btn pri">Add player</button><button type="button" class="btn" data-act="close">Done</button></div>
+  ${ad.length?`<p class="mute hint">Added: ${ad.map(esc).join(', ')}. Keep going, or tap Done.</p>`:'<p class="mute hint">The panel stays open so you can add the whole squad in one go.</p>'}</form>`;return}
+ if(S.sheet.t==='delm'){sh.classList.remove('side');const m=x.matches.get(S.sheet.id);if(!m){S.sheet=null;sh.hidden=true;return}const n=evs(S.sheet.id).length;
+  inn.innerHTML=`<div class="mrow"><h2>Delete this match?</h2><button class="x" data-act="close" aria-label="Close">×</button></div>
+  <p style="margin:0"><b>${esc(mtitle(m))}</b><br><span class="mute">${fdate(m.date)}${kindOf(m)==='train'?', training':''}. ${n} ${n===1?'action':'actions'} logged.</span></p>
+  <label class="chk"><input type="checkbox" id="wipe"><span><b>Also delete the stats logged in it</b><br><span class="mute">Leave this unticked to keep them: the match disappears from Results and the club record, but what each player did still counts in their season totals. Ticked, everything logged in the match is gone for good.</span></span></label>
+  <div class="acts"><button class="btn warndo" data-act="dodelm">Delete match</button><button class="btn" data-act="close">Cancel</button></div>`;return}
  if(S.sheet.t==='side'){const m=x.matches.get(S.cur);sh.classList.remove('side');
   inn.innerHTML=`<h3>Which team does ${esc(pname(S.sheet.p))} join?</h3><div class="acts"><button class="btn pri" data-act="setside" data-v="a">${esc(nameA(m))}</button><button class="btn pri" data-act="setside" data-v="b">${esc(nameB(m))}</button><button class="btn" data-act="close">Cancel</button></div>`;return}
  if(S.sheet.t==='assist'){const m=x.matches.get(S.cur);const sd=sideOf(m,S.sheet.p);const lu=(m&&m.lu||[]).filter(p=>p!==S.sheet.p&&pl(p)&&sideOf(m,p)===sd);
@@ -661,12 +691,12 @@ function renderSheet(){
   inn.querySelector('button')?.focus();return}
  const id=S.sheet.p,P=x.players.get(id);if(!P){S.sheet=null;sh.hidden=true;return}
  sh.classList.add('side');
- const mids=mlist().map(m=>m[0]);const st=stats(mids);const c=st.get(id);const d=c?derive(c):derive(blank());const g=Math.max(d.apps,1);
+ const mids=mlistAll().map(m=>m[0]);const st=stats(mids);const c=st.get(id);const d=c?derive(c):derive(blank());const g=Math.max(d.apps,1);
  const all=[...st.entries()].filter(([p])=>pl(p)).map(([,v])=>derive(v));
  const avg=f=>{const v=all.map(a=>f(a)).filter(v=>v!=null);return v.length?v.reduce((s,a)=>s+a,0)/v.length:null};
  const mx=f=>Math.max(0,...all.map(a=>f(a)??0));
  const M=[['Chances created',a=>a.cc/(a.apps||1)],['Shots',a=>a.sh/(a.apps||1)],['Pass accuracy',a=>a.pp,1],['Dribble success',a=>a.dp,1],['Recoveries',a=>a.rec/(a.apps||1)],['Tackles won',a=>a.tw/(a.apps||1)],['Interceptions',a=>a.int/(a.apps||1)],['Ball losses',a=>a.loss/(a.apps||1),0,1]];
- const hist=mids.map(mid=>{const s=stats([mid]).get(id);return s?{mid,d:derive(s)}:null}).filter(Boolean).reverse();
+ const hist=mlist().map(l=>l[0]).map(mid=>{const s=stats([mid]).get(id);return s?{mid,d:derive(s)}:null}).filter(Boolean).reverse();
  const hmax=Math.max(1,...hist.map(h=>Math.abs(h.d.imp)));
  const ed=(S.demo&&S.db&&S.canWrite)||(!S.demo&&S.canWrite&&S.db)||!S.db;
  inn.innerHTML=`<div class="mrow"><div class="phead"><span class="no">${esc(P.num??'–')}</span><div><h2>${esc(P.name)}</h2><span class="mute">${esc(P.pos||'')}${P.arch?' · not in active squad':''}</span></div></div><button class="x" data-act="close" aria-label="Close">×</button></div>
@@ -695,7 +725,10 @@ async function boot(){
   onSnapshot:(n,e)=>F.onSnapshot(F.doc(fs,p),s=>n({exists:s.exists(),data:()=>s.data()}),e)});
  const db={doc:docRef,collection:p=>({doc:id=>docRef(p+'/'+id),onSnapshot:(n,e)=>F.onSnapshot(F.collection(fs,p),s=>n({docs:s.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()})),metadata:{fromCache:s.metadata.fromCache}}),e)})};
  S.db=db;S.canWrite=false;S.mode='live';S.loading=true;render();
- S.signIn=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('Sign-in failed ('+(e.code||'error')+')')});
+ S.signIn=()=>{const pr=new U.GoogleAuthProvider();return U.signInWithPopup(auth,pr).catch(e=>{
+  if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return U.signInWithRedirect(auth,pr);
+  if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+  toast(e.code==='auth/unauthorized-domain'?'This address isn\u2019t allowed to sign in. Ask the admin to add it in Firebase.':'Sign-in didn\u2019t work ('+(e.code||'error')+'). If you opened the link inside an app like WhatsApp, open it in Chrome or Safari instead.')})};
  S.signOut=()=>U.signOut(auth);
  // Role: the Firestore rules only let the admin or a listed stat-keeper read config/access,
  // so a successful read tells us this person may log. The very first admin creates the doc.
@@ -709,7 +742,7 @@ async function boot(){
  });
  const timer=setTimeout(()=>{S.slow=true;if(S.loading){S.loading=false;refresh()}else renderTop()},10000);
  const onErr=e=>{clearTimeout(timer);S.loading=false;toast('Lost connection to the club data ('+(e&&e.code||'error')+')');refresh()};
- const refresh=()=>{if(!R.matches.has(S.cur)){S.cur=pickDefault();S.sel=null}if(!S.sheet||S.sheet.t!=='assist')renderSheet();render()};
+ const refresh=()=>{if(!R.matches.has(S.cur)||R.matches.get(S.cur).removed){S.cur=pickDefault();S.sel=null}if(!S.sheet||S.sheet.t==='player')renderSheet();render()};
  db.collection('players').onSnapshot(sn=>{R.players.clear();for(const d of sn.docs)R.players.set(d.id,{...d.data()});if(S.loading&&!sn.metadata.fromCache){S.loading=false;clearTimeout(timer);S.slow=false}refresh()},onErr);
  db.collection('matches').onSnapshot(sn=>{R.matches.clear();for(const d of sn.docs){const v=d.data();R.matches.set(d.id,{...v,lu:[...(v.lu||[])]})}if(S.cur&&!R.matches.has(S.cur)&&!S.demo)S.cur=pickDefault();refresh()},onErr);
  db.collection('logs').onSnapshot(sn=>{R.logs.clear();for(const d of sn.docs){const v=d.data();R.logs.set(d.id,v);if(v.w===WID&&!ownDirty.has(v.m))R.own.set(v.m,{ev:(v.ev||[]).map(e=>({...e})),poss:{u:v.poss?.u||0,t:v.poss?.t||0}})}refresh()},onErr);
