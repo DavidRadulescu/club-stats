@@ -172,6 +172,9 @@ main.wrap{padding-top:32px;padding-bottom:80px}
 .sheet .in>.mrow{flex-wrap:nowrap;align-items:flex-start}
 .sheet .in>.mrow .x{flex:none;margin:-6px -8px 0 0}
 .lgf .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.shirt em.gkt{top:auto;bottom:10px;right:10px;color:var(--goldt);font-weight:700}
+.shirt.sel em.gkt{color:var(--leaf)}
+.tblh{margin:26px 0 10px}
 .note{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:14px;margin:0}
 .mform .dt{max-width:220px}
 .hint{margin:-6px 0 0;font-size:14px}
@@ -324,7 +327,13 @@ const EV=[
  {k:'tl',l:'Tackle lost',grp:'Defending',w:-.3,tone:'neg',d:'Makes a challenge but the opponent keeps the ball or gets past him.'},
  {k:'int',l:'Interception',grp:'Defending',w:1,tone:'pos',d:'Reads an opponent’s pass and cuts it out.'},
  {k:'blk',l:'Block / clear',grp:'Defending',w:1,tone:'pos',d:'Blocks a shot or cross, or clears the ball out of danger.'},
- {k:'sv',l:'Save',grp:'Defending',w:1.5,tone:'pos',d:'Keeper stops a shot on target.'},
+
+ {k:'sv',l:'Save',grp:'Goalkeeping',gk:1,w:1.5,tone:'pos',d:'The keeper stops a shot that was on target.'},
+ {k:'claim',l:'Catch / claim',grp:'Goalkeeping',gk:1,w:.7,tone:'pos',d:'The keeper collects a cross or high ball cleanly and keeps it.'},
+ {k:'punch',l:'Punch',grp:'Goalkeeping',gk:1,w:.3,tone:'pos',d:'The keeper punches a cross or high ball away instead of catching it.'},
+ {k:'swp',l:'Sweeper action',grp:'Goalkeeping',gk:1,w:.7,tone:'pos',d:'The keeper rushes off his line to clear the ball or win it before an attacker gets there.'},
+ {k:'psv',l:'Penalty saved',grp:'Goalkeeping',gk:1,w:3,tone:'pos',d:'The keeper saves a penalty. Log only this, not Save as well.'},
+ {k:'spill',l:'Spill',grp:'Goalkeeping',gk:1,w:-1,tone:'neg',d:'The keeper drops or fumbles a ball he should have held.'},
  {k:'fc',l:'Foul made',grp:'Discipline',w:-.5,tone:'neg',d:'Referee (or the group) gives a foul against him.'},
  {k:'fw',l:'Foul won',grp:'Discipline',w:.3,tone:'pos',d:'He is fouled and we get the free kick.'},
  {k:'hb',l:'Handball',grp:'Discipline',w:-.5,tone:'neg',d:'Handball given against him. Counted with fouls made.'},
@@ -369,6 +378,10 @@ const sideOf=(m,p)=>kindOf(m)==='train'?(((m.side||{})[p])||'a'):'a';
 function score(mid){const m=X().matches.get(mid);let a=0,b=0;if(!m)return [0,0];
  for(const e of evs(mid)){if(e.k==='g'&&e.p){if(sideOf(m,e.p)==='a')a++;else b++}else if(e.k==='own'&&e.p){if(sideOf(m,e.p)==='a')b++;else a++}else if(e.k==='og')b++}
  return [a,b]}
+const gkOf=(m,sd)=>((m&&m.gk)||{})[sd]||null;
+const isKeeper=(m,p)=>!!(m&&p&&(gkOf(m,'a')===p||gkOf(m,'b')===p));
+function concSide(m,k,p){if(k==='og')return 'a';if(k==='g')return sideOf(m,p)==='a'?'b':'a';if(k==='own')return sideOf(m,p);return null}
+const CONC=new Set(['g','own','og']);
 const gamesOf=L=>L.filter(([,m])=>kindOf(m)==='game').map(l=>l[0]);
 const trainsOf=L=>L.filter(([,m])=>kindOf(m)==='train').map(l=>l[0]);
 const aggScope=()=>['all','games','train'].includes(S.scope);
@@ -382,20 +395,24 @@ function poss(mid){
 }
 
 /* ---------- stats ---------- */
-const blank=()=>{const o={apps:0};for(const k of KEYS)o[k]=0;return o};
+const blank=()=>{const o={apps:0,conc:0,cs:0,gka:0};for(const k of KEYS)o[k]=0;return o};
 function stats(mids){
  const m=new Map();const get=p=>{if(!m.has(p))m.set(p,blank());return m.get(p)};
  for(const mid of mids){const mt=X().matches.get(mid);if(!mt)continue;const seen=new Set(mt.lu||[]);
-  for(const e of evs(mid))if(e.p&&e.k in EVK&&!EVK[e.k].team){get(e.p)[e.k]++;seen.add(e.p)}
+  const E=evs(mid);for(const e of E)if(e.p&&e.k in EVK&&!EVK[e.k].team){get(e.p)[e.k]++;seen.add(e.p)}
+  const kept=new Set();for(const e of E){if(CONC.has(e.k)){const gk=e.gk!==undefined?e.gk:gkOf(mt,concSide(mt,e.k,e.p));if(gk&&pl(gk)){get(gk).conc++;kept.add(gk)}}else if(e.p&&EVK[e.k]&&EVK[e.k].gk)kept.add(e.p)}
+  const sc=score(mid);for(const sd of (kindOf(mt)==='train'?['a','b']:['a'])){const gk=gkOf(mt,sd);if(!gk||!pl(gk))continue;kept.add(gk);if(mt.fin&&(sd==='a'?sc[1]:sc[0])===0)get(gk).cs++}
+  for(const gk of kept){get(gk).gka++;seen.add(gk)}
   for(const p of seen)get(p).apps++}
  return m;
 }
 function derive(c){
  const d={...c};d.sh=c.g+c.son+c.soff;d.on=c.g+c.son;d.good=c.pc+c.xp;d.pa=d.good+c.pm;d.pp=d.pa?d.good/d.pa:null;d.fouls=c.fc+c.hb;d.dr=c.dw+c.dl;d.dp=d.dr?c.dw/d.dr:null;
  d.tk=c.tw+c.tl;d.tp=d.tk?c.tw/d.tk:null;d.sa=d.sh?d.on/d.sh:null;d.ga=c.g+c.a;d.cc=c.a+c.kp;d.loss=c.pm+c.dl+c.pl;d.def=c.tw+c.int+c.blk+c.rec;d.cards=c.yc+c.rc;
- d.imp=Math.round(KEYS.reduce((s,k)=>s+EVK[k].w*c[k],0)*10)/10;return d;
+ const fc=c.sv+c.psv+c.conc;d.svp=fc?(c.sv+c.psv)/fc:null;d.cpg=c.gka?c.conc/c.gka:null;
+ d.imp=Math.round((KEYS.reduce((s,k)=>s+EVK[k].w*c[k],0)+2*c.cs-.5*c.conc)*10)/10;return d;
 }
-const RATIO=new Set(['apps','pp','dp','tp','sa']);
+const RATIO=new Set(['apps','pp','dp','tp','sa','svp','cpg','gka']);
 function perify(d){const o={...d};for(const k in o)if(!RATIO.has(k)&&typeof o[k]==='number')o[k]=o[k]/(d.apps||1);return o}
 function team(mids){const t=blank();let conc=0,ps={u:0,t:0};
  for(const mid of mids){const m=X().matches.get(mid);for(const e of evs(mid)){if(e.k==='og')conc++;else if(e.k in t){t[e.k]++;if(e.k==='own')conc++}}
@@ -409,7 +426,7 @@ const COLS=[
  {k:'pa',l:'Passes',t:'Completed (good + excellent) / total',f:d=>n1(d.good)+'/'+n1(d.pa)},{k:'pp',l:'Pass %',pc:1},{k:'xp',l:'Exc.',t:'Excellent passes'},
  {k:'dr',l:'Dribbles',t:'Won / total',f:d=>n1(d.dw)+'/'+n1(d.dr)},{k:'loss',l:'Losses',t:'Bad passes + dribbles lost + lost balls'},
  {k:'rec',l:'Recov.',t:'Recoveries'},{k:'tk',l:'Tackles',t:'Won / total',f:d=>n1(d.tw)+'/'+n1(d.tk)},{k:'int',l:'Int.',t:'Interceptions'},
- {k:'blk',l:'Blocks',t:'Blocks and clearances'},{k:'sv',l:'Saves'},{k:'fouls',l:'Fouls',t:'Fouls made, including handballs'},{k:'cards',l:'Cards',t:'Yellow / red',f:d=>n1(d.yc)+'/'+n1(d.rc)},{k:'own',l:'OG',t:'Own goals'},
+ {k:'blk',l:'Blocks',t:'Blocks and clearances'},{k:'fouls',l:'Fouls',t:'Fouls made, including handballs'},{k:'cards',l:'Cards',t:'Yellow / red',f:d=>n1(d.yc)+'/'+n1(d.rc)},{k:'own',l:'OG',t:'Own goals'},
  {k:'imp',l:'Impact',t:'Weighted score, see Stat guide'}];
 
 function rowsFor(mids,per){
@@ -419,6 +436,10 @@ function rowsFor(mids,per){
  rows.sort((a,b)=>k==='name'?dir*String(a.P.name).localeCompare(b.P.name):dir*((a.d[k]??-1e9)-(b.d[k]??-1e9)));
  return rows;
 }
+const GKC=[{k:'gka',l:'In goal',t:'Matches as goalkeeper'},{k:'cs',l:'Clean sheets',t:'Finished matches without conceding'},{k:'conc',l:'Conceded'},{k:'cpg',l:'Per game',t:'Goals conceded per game in goal'},{k:'sv',l:'Saves'},{k:'svp',l:'Save %',pc:1,t:'Saves ÷ shots on target faced'},{k:'claim',l:'Catches'},{k:'punch',l:'Punches'},{k:'swp',l:'Sweeper'},{k:'psv',l:'Pens saved'},{k:'spill',l:'Spills'}];
+function gkTableHTML(mids){const rows=[];for(const [p,c] of stats(mids)){const P=pl(p);if(!P)continue;const d=derive(c);if(d.gka||d.sv||d.claim||d.punch||d.swp||d.psv||d.spill)rows.push({p,P,d})}
+ if(!rows.length)return '';rows.sort((a,b)=>b.d.gka-a.d.gka||b.d.sv-a.d.sv);
+ return `<h3 class="tblh">Goalkeepers</h3><div class="scroll"><table class="tbl"><thead><tr><th class="pc">Keeper</th>${GKC.map(c=>`<th title="${esc(c.t||c.l)}">${c.l}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-act="openp" data-p="${esc(r.p)}"><td class="pc"><i>${esc(r.P.num??'')}</i>${esc(r.P.name)}</td>${GKC.map(c=>`<td>${c.pc?pct(r.d[c.k]):n1(c.k==='cpg'&&r.d.cpg!=null?Math.round(r.d.cpg*10)/10:r.d[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function tableHTML(mids,per){
  const rows=rowsFor(mids,per);if(!rows.length)return '<p class="empty">'+(X().players.size?'No stats for this selection yet.':'No players yet.'+(S.canWrite||!S.db?' Use + Add player to build your squad.':''))+'</p>';
  const best={};for(const c of COLS){if(['apps','loss','fouls','cards','own'].includes(c.k))continue;let m=-1e9;for(const r of rows){const v=r.d[c.k];if(v!=null&&v>m)m=v}best[c.k]=m>0?m:null}
@@ -454,24 +475,30 @@ let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;cl
 const canLog=()=>S.demo||S.canWrite||!S.db;
 
 /* ---------- actions ---------- */
-function logEv(k,p,g){const mid=S.cur;const o=ensureOwn(mid);const e={k,p:p||null,m:minute(mid),t:Date.now(),i:rid()};if(g)e.g=g;o.ev.push(e);saveLog(mid);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return e}
+function logEv(k,p,g){const mid=S.cur;const o=ensureOwn(mid);const e={k,p:p||null,m:minute(mid),t:Date.now(),i:rid()};if(g)e.g=g;
+ if(CONC.has(k)){const mm=X().matches.get(mid);e.gk=gkOf(mm,concSide(mm,k,p))}o.ev.push(e);saveLog(mid);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}return e}
 function undo(){const o=X().own.get(S.cur);if(!o||!o.ev.length){toast('Nothing of yours to undo in this match');return}const last=o.ev[o.ev.length-1];o.ev=o.ev.filter(e=>e===last?false:!(last.g&&e.g===last.g));saveLog(S.cur);toast('Removed: '+EVK[last.k].l+(last.p?' — '+pname(last.p):''));render()}
 function possTo(side){const mid=S.cur;const o=ensureOwn(mid);if(S.possSide&&S.possMid===mid){const dt=(Date.now()-S.possAt)/1000;o.poss[S.possSide]+=dt}S.possSide=side==='x'?null:side;S.possMid=mid;S.possAt=Date.now();saveLog(mid);renderLive()}
 function newDraft(){let last={};try{last=JSON.parse(localStorage.getItem('fst-names'))||{}}catch(e){}
  const ps=[...X().players.entries()].filter(([,p])=>!p.arch).sort(byNum);const side={};ps.forEach(([id],i)=>side[id]=i%2?'b':'a');
- return {id:null,kind:'train',ta:last.ta||'Team A',tb:last.tb||'Team B',ga:last.ga||'',gb:'',date:today(),side}}
+ const d={id:null,kind:'train',ta:last.ta||'Team A',tb:last.tb||'Team B',ga:last.ga||'',gb:'',date:today(),side,gk:{a:null,b:null}};autoGk(d);return d}
+function autoGk(d){const tr=d.kind==='train';for(const sd of ['a','b']){if(!tr&&sd==='b'){d.gk.b=null;continue}const ok=id=>id&&d.side[id]===sd;
+ if(!ok(d.gk[sd]))d.gk[sd]=([...X().players.entries()].filter(([id,P])=>d.side[id]===sd&&P.pos==='GK').sort(byNum)[0]||[null])[0]}}
 function draftFrom(id){const m=X().matches.get(id);if(!m)return newDraft();const d=newDraft();const lu=new Set(m.lu||[]);const tr=kindOf(m)==='train';
  d.id=id;d.kind=kindOf(m);d.date=m.date||today();if(tr){d.ta=nameA(m);d.tb=nameB(m)}else{d.ga=m.a||'';d.gb=nameB(m)}
- d.side={};for(const [pid,P] of X().players)if(!P.arch||lu.has(pid))d.side[pid]=lu.has(pid)?(tr?sideOf(m,pid):'a'):'x';return d}
+ d.side={};for(const [pid,P] of X().players)if(!P.arch||lu.has(pid))d.side[pid]=lu.has(pid)?(tr?sideOf(m,pid):'a'):'x';
+ d.gk={a:gkOf(m,'a'),b:tr?gkOf(m,'b'):null};if(!m.gk)autoGk(d);return d}
 function syncDraft(){const d=S.sheet&&S.sheet.d,f=$('#fm');if(!d||!f)return;const na=f.na.value.trim(),nb=f.nb.value.trim();
  if(d.kind==='train'){d.ta=na;d.tb=nb}else{d.ga=na;d.gb=nb}d.date=f.date.value||today();
- for(const c of f.querySelectorAll('input.ming'))d.side[c.dataset.p]=c.checked?'a':'x'}
+ for(const c of f.querySelectorAll('input.ming'))d.side[c.dataset.p]=c.checked?'a':'x';
+ for(const sd of ['a','b']){const el=f.querySelector('select[name=gk'+sd+']');if(el)d.gk[sd]=el.value||null}}
 function splitDraft(d){const ids=[...X().players.entries()].filter(([id])=>d.side[id]&&d.side[id]!=='x').sort(byNum).map(e=>e[0]);ids.forEach((id,i)=>d.side[id]=i%2?'b':'a')}
 function saveDraft(){syncDraft();const d=S.sheet.d,x=X(),tr=d.kind==='train';
  const lu=Object.keys(d.side).filter(id=>d.side[id]!=='x'&&x.players.has(id));
  const old=d.id?x.matches.get(d.id):null;
  const m={kind:d.kind,a:tr?(d.ta||'Team A'):d.ga,b:tr?(d.tb||'Team B'):(d.gb||'Opponent'),date:d.date,lu,fin:old?!!old.fin:false,c:old?old.c||Date.now():Date.now()};
  if(tr){m.side={};for(const id of lu)m.side[id]=d.side[id]}else m.opp=m.b;
+ m.gk={};for(const sd of (tr?['a','b']:['a'])){const g=d.gk[sd];m.gk[sd]=g&&lu.includes(g)&&(tr?d.side[g]===sd:true)?g:null}
  try{const last=JSON.parse(localStorage.getItem('fst-names')||'{}');if(tr){last.ta=m.a;last.tb=m.b}else last.ga=d.ga;localStorage.setItem('fst-names',JSON.stringify(last))}catch(e){}
  const id=d.id||'m'+rid();x.matches.set(id,m);put('matches/'+id,m);
  S.sheet=null;renderSheet();S.cur=id;S.sel=null;if(!d.id&&location.hash!=='#live')location.hash='#live';render();toast(d.id?'Match updated':'Match created. Press Kick-off when you start.')}
@@ -505,11 +532,14 @@ document.addEventListener('click',ev=>{
   S.sel=S.sel===p?null:p;renderLive()}
  else if(a==='setside'){const m=x.matches.get(S.cur),p=S.sheet&&S.sheet.p;if(!m||!p)return;m.lu=[...new Set([...(m.lu||[]),p])];m.side={...(m.side||{}),[p]:b.dataset.v};put('matches/'+S.cur,{...m});S.sheet=null;renderSheet();S.sel=p;toast(pname(p)+' joins '+(b.dataset.v==='a'?nameA(m):nameB(m)));renderLive()}
  else if(a==='editm'){S.sheet={t:'match',d:draftFrom(b.dataset.m||S.cur)};renderSheet()}
- else if(a==='mkind'){syncDraft();const d=S.sheet.d;if(d.kind!==b.dataset.v){d.kind=b.dataset.v;if(d.kind==='train'&&!Object.values(d.side).includes('b'))splitDraft(d);if(d.kind==='game')for(const k in d.side)if(d.side[k]==='b')d.side[k]='a'}renderSheet()}
- else if(a==='mside'){syncDraft();S.sheet.d.side[b.dataset.p]=b.dataset.v;renderSheet()}
- else if(a==='msplit'){syncDraft();splitDraft(S.sheet.d);renderSheet()}
+ else if(a==='mkind'){syncDraft();const d=S.sheet.d;if(d.kind!==b.dataset.v){d.kind=b.dataset.v;if(d.kind==='train'&&!Object.values(d.side).includes('b'))splitDraft(d);if(d.kind==='game')for(const k in d.side)if(d.side[k]==='b')d.side[k]='a';d.gk={a:null,b:null};autoGk(d)}renderSheet()}
+ else if(a==='mside'){syncDraft();const d=S.sheet.d;d.side[b.dataset.p]=b.dataset.v;for(const sd of ['a','b'])if(d.gk[sd]&&d.side[d.gk[sd]]!==sd)d.gk[sd]=null;autoGk(d);renderSheet()}
+ else if(a==='msplit'){syncDraft();const d=S.sheet.d;splitDraft(d);d.gk={a:null,b:null};autoGk(d);renderSheet()}
  else if(a==='savem')saveDraft();
- else if(a==='ev'){const k=b.dataset.k;if(!canLog())return;const m=x.matches.get(S.cur);if(EVK[k].team){logEv(k,null);toast('Goal for '+nameB(m));renderLive();return}
+ else if(a==='fulltime'||a==='reopen'){const m=x.matches.get(S.cur);if(!m)return;
+  if(a==='fulltime'){if(S.possSide&&S.possMid===S.cur)possTo('x');const c=clk(S.cur);if(c.run){c.base+=(Date.now()-c.at)/1000;c.run=false;saveClk(S.cur)}}
+  m.fin=a==='fulltime';put('matches/'+S.cur,{...m});S.sel=null;toast(m.fin?'Full time. Final score '+score(S.cur).join('–'):'Match reopened for logging');render()}
+ else if(a==='ev'){const k=b.dataset.k;if(!canLog())return;const m=x.matches.get(S.cur);if(m&&m.fin){toast('This match is at full time. Reopen it to log more.');return}if(EVK[k].team){logEv(k,null);toast('Goal for '+nameB(m));renderLive();return}
   if(!S.sel){toast('Tap a player first');return}
   if(k==='g'){S.sheet={t:'assist',p:S.sel};renderSheet();return}
   logEv(k,S.sel);toast(EVK[k].l+' — '+pname(S.sel)+(k==='own'?'. Goal for '+(sideOf(m,S.sel)==='a'?nameB(m):nameA(m)):''));renderLive()}
@@ -540,7 +570,7 @@ document.addEventListener('click',ev=>{
  else if(a==='logcancel'){S.sheet.edit=null;renderSheet()}
  else if(a==='logsave'){const sh=S.sheet,ed=sh.edit;if(!ed)return;const k=$('#le_k').value;let p=$('#le_p').value||null;const mv=$('#le_m').value;const min=mv===''?null:Math.max(1,Math.min(200,parseInt(mv,10)||1));
   if(EVK[k].team)p=null;else if(!p){toast('Pick the player who did it');return}
-  let note='';const ok=editLog(sh.id,ed.src,ev=>{const t=ev.find(x=>x.i===ed.i);if(!t)return ev;const oldK=t.k;t.k=k;t.p=p;t.m=min;let out=ev;
+  let note='';const ok=editLog(sh.id,ed.src,ev=>{const t=ev.find(x=>x.i===ed.i);if(!t)return ev;const oldK=t.k;t.k=k;t.p=p;t.m=min;let out=ev;const mm=X().matches.get(sh.id);if(CONC.has(k)){if(oldK!==k||t.gk===undefined||concSide(mm,oldK,t.p)!==concSide(mm,k,p))t.gk=gkOf(mm,concSide(mm,k,p))}else delete t.gk;
    if(oldK==='g'&&k!=='g'&&t.g){if(out.some(x=>x.k==='a'&&x.g===t.g))note=' Its assist was removed too.';out=out.filter(x=>!(x.k==='a'&&x.g===t.g));delete t.g}
    if(k==='g'&&t.g){const as=out.find(x=>x.k==='a'&&x.g===t.g);if(as&&as.p===p){out=out.filter(x=>x!==as);note=' The assist was removed: a player can\u2019t assist himself.'}}
    return out});
@@ -600,22 +630,22 @@ function renderLive(){
   :[['Squad',active.filter(([id])=>lu.has(id)),1],['Bench',active.filter(([id])=>!lu.has(id))]];
  const cnt=new Map();for(const e of E)if(e.p){const o=cnt.get(e.p)||{n:0,g:0,a:0};o.n++;if(e.k==='g')o.g++;if(e.k==='a')o.a++;cnt.set(e.p,o)}
  const lg=canLog();const selP=S.sel&&pl(S.sel);const possOn=v=>S.possSide===v&&S.possMid===S.cur;
- const shirt=([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};const on=lu.has(id);return `<button class="shirt${S.sel===id?' sel':''}${on?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span>${on&&(k.g||k.a)?`<em>${[k.g?k.g+'G':'',k.a?k.a+'A':''].filter(Boolean).join(' ')}</em>`:''}<small>${on?`${k.n} ${k.n===1?'action':'actions'}`:(lg?'Tap to bring on':'Not playing')}</small></button>`};
+ const shirt=([id,p])=>{const k=cnt.get(id)||{n:0,g:0,a:0};const on=lu.has(id);return `<button class="shirt${S.sel===id?' sel':''}${on?'':' bench'}" data-act="${lg?'sel':'openp'}" data-p="${esc(id)}"><b>${esc(p.num??'–')}</b><span>${esc(p.name)}</span>${on&&isKeeper(m,id)?'<em class="gkt">GK</em>':''}${on&&(k.g||k.a)?`<em>${[k.g?k.g+'G':'',k.a?k.a+'A':''].filter(Boolean).join(' ')}</em>`:''}<small>${on?`${k.n} ${k.n===1?'action':'actions'}`:(lg?'Tap to bring on':'Not playing')}</small></button>`};
  const squad=active.length?groups.filter(([,ids,keep])=>ids.length||keep).map(([t,ids],i)=>`<div class="sqg"><div class="sechd"><h3>${esc(t)}${tr&&i<2?` <span class="mute">${i?sb:sa}</span>`:''}</h3>${i===0?`<span class="mute">${lg?'Tap a player, then what he did':'Actions this match'}</span>`:''}</div>${ids.length?`<div class="squad">${ids.map(shirt).join('')}</div>`:`<p class="mute empty-sm">${lg?'Nobody yet. Tap a player on the bench, or use Edit match.':'Nobody yet.'}</p>`}</div>`).join('')
   :'<p class="mute">No players yet. Add them under <a href="#players">Players</a>.</p>';
  const addBtn=lg?'<div><button class="btn sm" data-act="addp">+ Add player</button></div>':'';
  el.innerHTML=`<div class="live"><div style="display:grid;gap:22px">
  <div class="board"><div class="mrow"><select id="msel" aria-label="Match">${mlist().map(([id,mm])=>`<option value="${esc(id)}"${id===S.cur?' selected':''}>${fdate(mm.date)} · ${esc(mtitle(mm))}${mm.fin?' (FT)':''}</option>`).join('')}</select>${lg?`<span class="bacts"><button class="ghost" data-act="editm">Edit match</button><button class="ghost" data-act="newm">+ New match</button></span>`:''}</div>
   <div class="score"><div class="tm">${esc(A)}</div><div class="big">${sa}–${sb}</div><div class="tm">${esc(B)}</div></div>
-  ${tr?'<div class="kind">Training</div>':''}
-  <div class="clock"><span class="t" id="clockT">${mmss(secs(S.cur))}</span>${lg?`<button class="cbtn" data-act="clock">${c.run?'Pause':(c.base?'Resume':'Kick-off')}</button><button class="cbtn alt" data-act="creset">${S.confirm==='clk'?'Tap again to reset':'Reset'}</button>`:''}</div>
+  ${tr||m.fin?`<div class="kind">${[tr?'Training':'',m.fin?'Full time':''].filter(Boolean).join(', ')}</div>`:''}
+  <div class="clock"><span class="t" id="clockT">${mmss(secs(S.cur))}</span>${lg?(m.fin?'<button class="cbtn alt" data-act="reopen">Reopen match</button>':`<button class="cbtn" data-act="clock">${c.run?'Pause':(c.base?'Resume':'Kick-off')}</button><button class="cbtn alt" data-act="creset">${S.confirm==='clk'?'Tap again to reset':'Reset'}</button><button class="cbtn alt" data-act="fulltime">Full time</button>`):''}</div>
   <div class="poss"><div class="mrow"><span>${esc(A)} <b id="possU">${up}%</b></span><span><b id="possT">${100-up}%</b> ${esc(B)}</span></div><div class="pbar"><i id="possBar" style="width:${up}%"></i></div>
-  ${lg?`<div class="pbtns"><button data-act="poss" data-s="u" class="${possOn('u')?'on':''}" title="${esc(A)} has the ball">${esc(A)}</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${possOn('t')?'on':''}" title="${esc(B)} has the ball">${esc(B)}</button></div>`:''}</div>
+  ${lg&&!m.fin?`<div class="pbtns"><button data-act="poss" data-s="u" class="${possOn('u')?'on':''}" title="${esc(A)} has the ball">${esc(A)}</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${possOn('t')?'on':''}" title="${esc(B)} has the ball">${esc(B)}</button></div>`:''}</div>
  </div>
  ${squad}${addBtn}
  </div>
- <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}${tr&&lu.has(S.sel)?` <span class="whot">${esc(sideOf(m,S.sel)==='a'?A:B)}</span>`:''}`:'Tap a player to start logging'}</div>
-  ${GROUPS.map(gr=>{const ks=EV.filter(e=>e.grp===gr&&!e.hide&&!(e.team&&tr));return ks.length?`<div class="grp"><h4>${gr}</h4><div class="keys">${ks.map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.team?'Goal for '+esc(B):e.l}</button>`).join('')}</div></div>`:''}).join('')}
+ <div class="padcol">${lg?`<div class="pad${S.sel?'':' idle'}"><div class="who${S.sel?' on':''}">${selP?`Logging for #${esc(selP.num??'')} ${esc(selP.name)}${isKeeper(m,S.sel)?' (GK)':''}${tr&&lu.has(S.sel)?` <span class="whot">${esc(sideOf(m,S.sel)==='a'?A:B)}</span>`:''}`:'Tap a player to start logging'}</div>
+  ${m.fin?`<p class="note">Full time. Logging is closed so nobody adds to a finished match by accident. Reopen the match on the scoreboard to log more, or use Edit full log to fix entries.</p>`:(()=>{const kp=isKeeper(m,S.sel);return (kp?['Goalkeeping',...GROUPS.filter(g=>g!=='Goalkeeping')]:GROUPS.filter(g=>g!=='Goalkeeping')).map(gr=>{const ks=EV.filter(e=>e.grp===gr&&!e.hide&&!(e.team&&tr));return ks.length?`<div class="grp"><h4>${gr}</h4><div class="keys">${ks.map(e=>`<button class="key ${e.tone}${e.team?' team':''}" data-act="ev" data-k="${e.k}">${e.team?'Goal for '+esc(B):e.l}</button>`).join('')}</div></div>`:''}).join('')})()}
  </div>`:''}
  <div class="feed"><div class="sechd"><h3>Match log</h3><span class="bacts">${lg?'<button class="btn sm" data-act="undo">Undo last</button>':''}${E.length?`<button class="btn sm" data-act="logopen">${lg?'Edit full log':'Full log'}</button>`:''}</span></div>
  ${E.length?`<ol>${E.slice(-14).reverse().map(e=>{const d=EVK[e.k]||{l:e.k,tone:'neu'};const lab=e.k==='og'?'Goal for '+B:d.l;return `<li class="${d.tone}"><span class="num mute">${e.m!=null?e.m+"′":'–'}</span><span><span class="dot"></span><b>${esc(lab)}</b>${e.p?' · '+esc(pname(e.p)):''}</span>${e.mine&&lg?`<button class="x" data-act="del" data-i="${esc(e.i)}" aria-label="Delete">×</button>`:'<span></span>'}</li>`}).join('')}</ol>${E.length>14?`<p class="mute" style="font-size:14px">Showing the latest 14 of ${E.length}. Use ${lg?'Edit full log':'Full log'} to see them all.</p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}</div></div></div>`;
@@ -638,6 +668,7 @@ function renderPlayers(){
  <button class="btn" data-act="csv">Copy as CSV</button></div>
  ${leaders(mids,per)}${tableHTML(mids,per)}
  <p class="mute" style="font-size:14px"${x.players.size?'':' hidden'}>Tap a column to sort, tap a player for his profile. Bold marks the best in each column.</p>
+ ${gkTableHTML(mids)}
 `;
 }
 function teamBars(d,games,train){
@@ -648,7 +679,7 @@ function teamBars(d,games,train){
  return `<div class="tfig">${F.map(([l,v])=>`<div><b>${r1(v)}</b><small>${l}</small></div>`).join('')}</div><div class="bars">${P.map(([l,v])=>`<div class="bar"><span>${l}</span><span class="tr"><i style="width:${v==null?0:(v*100).toFixed(1)}%"></i></span><b>${pct(v)}</b></div>`).join('')}</div>`;
 }
 function compareHTML(mid){const m=X().matches.get(mid);const A=sideTeam(mid,'a'),B=sideTeam(mid,'b');const [sa,sb]=score(mid);const P=poss(mid);const tot=P.u+P.t;
- const rows=[['Goals',sa,sb],['Shots',A.sh,B.sh],['On target',A.on,B.on],['Chances created',A.cc,B.cc],['Pass accuracy',A.pp,B.pp,1],['Excellent passes',A.xp,B.xp],['Dribbles won',A.dw,B.dw],['Ball losses',A.loss,B.loss,0,1],['Tackles won',A.tw,B.tw],['Fouls made',A.fouls,B.fouls,0,1],['Possession',tot?P.u/tot:null,tot?P.t/tot:null,1]];
+ const rows=[['Goals',sa,sb],['Shots',A.sh,B.sh],['On target',A.on,B.on],['Chances created',A.cc,B.cc],['Pass accuracy',A.pp,B.pp,1],['Excellent passes',A.xp,B.xp],['Dribbles won',A.dw,B.dw],['Ball losses',A.loss,B.loss,0,1],['Tackles won',A.tw,B.tw],['Saves',A.sv+A.psv,B.sv+B.psv],['Fouls made',A.fouls,B.fouls,0,1],['Possession',tot?P.u/tot:null,tot?P.t/tot:null,1]];
  return `<table class="cmp"><thead><tr><th>${esc(nameA(m))}</th><th></th><th>${esc(nameB(m))}</th></tr></thead><tbody>${rows.map(([l,a,b,isP,low])=>{const f=v=>isP?pct(v):n1(v);const w=a==null||b==null||a===b?0:((a>b)!==!!low?1:2);return `<tr><td class="${w===1?'hi':''}">${f(a)}</td><td>${l}</td><td class="${w===2?'hi':''}">${f(b)}</td></tr>`}).join('')}</tbody></table>`}
 function renderMatches(){
  const el=$('#v-matches');if(S.loading){el.innerHTML='<p class="mute">Loading…</p>';return}
@@ -679,8 +710,9 @@ function renderGuide(){
  <tr><td data-l="Figure">Defensive actions</td><td data-l="How">Tackles won + interceptions + blocks + recoveries (shown as “Ball winner”)</td></tr>
  <tr><td data-l="Figure">Possession</td><td data-l="How">Time on the first team’s ball clock ÷ time on both teams’ clocks</td></tr>
  <tr><td data-l="Figure">Training games</td><td data-l="How">Count towards every player’s stats like any other match. Won, drawn and lost only count games against other teams.</td></tr>
+ <tr><td data-l="Figure">Goalkeepers</td><td data-l="How">Pick each team’s keeper in Edit match. A goal conceded counts against whoever was in goal when it went in. A clean sheet goes to the team’s keeper at full time if they didn’t concede. “In goal” counts every match where someone kept goal at any point. Save % = (saves + penalties saved) ÷ (those + goals conceded). Keeper buttons appear when you tap the keeper. Use Good pass and Bad pass for his throws and kicks.</td></tr>
  <tr><td data-l="Figure">Fouls</td><td data-l="How">Fouls made + handballs</td></tr>
- <tr><td data-l="Figure">Impact</td><td data-l="How">Each action times its weight above, added up. A rough guide to who influenced the game, not a verdict: defenders and keepers do fewer, quieter things than strikers.</td></tr>
+ <tr><td data-l="Figure">Impact</td><td data-l="How">Each action times its weight above, added up, plus 2 per clean sheet and −0.5 per goal conceded for keepers. A rough guide to who influenced the game, not a verdict: defenders and keepers do fewer, quieter things than strikers.</td></tr>
  <tr><td data-l="Figure">Per match</td><td data-l="How">Season total ÷ matches played, so someone who missed games isn’t penalised</td></tr></tbody></table></div>
  <div><h3 style="margin-bottom:8px">Tips for whoever’s on the sideline</h3><ul>
  <li>One stat-keeper per match. Two people can log at once without overwriting each other, but they’ll double-count the same actions.</li>
@@ -708,6 +740,7 @@ function matchSheet(d){
    :tr?`<div class="plist">${ps.map(([id,p])=>{const v=d.side[id]||'x';return `<div class="prow"><span class="pn"><i>${esc(p.num??'')}</i>${esc(p.name)}</span><div class="seg sm" role="group" aria-label="${esc(p.name)}">${[['a',nA],['b',nB],['x','Out']].map(([k,l])=>`<button type="button" data-act="mside" data-p="${esc(id)}" data-v="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}</div>`
    :`<div class="ticks">${ps.map(([id,p])=>`<label><input type="checkbox" class="ming" data-p="${esc(id)}"${d.side[id]&&d.side[id]!=='x'?' checked':''}>${esc(p.num??'')} ${esc(p.name)}</label>`).join('')}</div>`}
   </div>
+  ${ps.length?`<div><h3 style="margin-bottom:8px">Goalkeepers</h3><div class="row2">${(tr?[['a',nA],['b',nB]]:[['a',nA]]).map(([sd,nm])=>{const opts=ps.filter(([id])=>tr?d.side[id]===sd:(d.side[id]&&d.side[id]!=='x'));return `<label>${tr?esc(nm):'Our keeper'}<select name="gk${sd}"><option value="">No keeper</option>${opts.map(([id,P])=>`<option value="${esc(id)}"${d.gk[sd]===id?' selected':''}>${esc(P.num??'')} ${esc(P.name)}${P.pos==='GK'?' (GK)':''}</option>`).join('')}</select></label>`}).join('')}</div><p class="mute hint" style="margin-top:6px">Goals conceded go to whoever is in goal when they happen, so you can swap keepers here mid-match.</p></div>`:''}
   <div class="acts"><button type="button" class="btn pri" data-act="savem">${d.id?'Save changes':'Create match'}</button><button type="button" class="btn" data-act="close">Cancel</button>${d.id?`<button type="button" class="btn warn push" data-act="delm" data-m="${esc(d.id)}">Delete match</button>`:''}</div>
  </form>`;
 }
@@ -764,6 +797,7 @@ function renderSheet(){
  const ed=(S.demo&&S.db&&S.canWrite)||(!S.demo&&S.canWrite&&S.db)||!S.db;
  inn.innerHTML=`<div class="mrow"><div class="phead"><span class="no">${esc(P.num??'–')}</span><div><h2>${esc(P.name)}</h2><span class="mute">${esc(P.pos||'')}${P.arch?' · not in active squad':''}</span></div></div><button class="x" data-act="close" aria-label="Close">×</button></div>
  <div class="kfig"><div><b>${d.apps}</b><small>Matches</small></div><div><b>${d.g}</b><small>Goals</small></div><div><b>${d.a}</b><small>Assists</small></div><div><b>${pct(d.pp)}</b><small>Pass accuracy</small></div><div><b>${n1(Math.round(d.def/g*10)/10)}</b><small>Def. actions / match</small></div><div><b>${n1(Math.round(d.imp/g*10)/10)}</b><small>Impact / match</small></div></div>
+ ${d.gka||d.sv?`<div><h3 style="margin-bottom:8px">In goal</h3><div class="kfig"><div><b>${d.gka}</b><small>Matches in goal</small></div><div><b>${d.cs}</b><small>Clean sheets</small></div><div><b>${pct(d.svp)}</b><small>Save %</small></div><div><b>${d.conc}</b><small>Conceded</small></div><div><b>${d.sv}</b><small>Saves</small></div><div><b>${d.claim+d.punch}</b><small>Catches + punches</small></div></div></div>`:''}
  <div><h3 style="margin-bottom:4px">Per match vs the squad</h3><p class="mute" style="margin:0 0 10px;font-size:14px">The line marks the squad average.</p><div class="bars">${M.map(([l,f,isP,low])=>{const v=c?f(d):null,a=avg(f),top=isP?1:mx(f);const w=v==null||!top?0:v/top*100,aw=a==null||!top?null:a/top*100;return `<div class="bar${low?' lowgood':''}"><span>${l}</span><span class="tr"><i style="width:${Math.min(100,w).toFixed(1)}%"></i>${aw!=null?`<u style="left:${Math.min(99,aw).toFixed(1)}%"></u>`:''}</span><b>${isP?pct(v):n1(v==null?null:Math.round(v*10)/10)}</b></div>`}).join('')}</div></div>
  <div><h3 style="margin-bottom:8px">Match by match</h3>${hist.length?`<div class="bars">${hist.map(h=>{const m=x.matches.get(h.mid);return `<div class="bar"><span>${fdate(m.date)} ${esc(kindOf(m)==='train'?'Training':'vs '+nameB(m))}</span><span class="tr"><i style="width:${(Math.max(0,h.d.imp)/hmax*100).toFixed(1)}%"></i></span><b>${n1(h.d.imp)}</b></div>`}).join('')}</div><p class="mute" style="font-size:14px;margin:6px 0 0">Impact score in each match.</p>`:'<p class="mute">No matches yet.</p>'}</div>
  ${ed?`<form id="pedit" class="form"><h3>Edit player</h3><div class="row2"><label>Name<input type="text" id="ename" name="ename" value="${esc(P.name)}" maxlength="30"></label><label>Number<input type="number" id="enum" name="enum" value="${esc(P.num??'')}" min="0" max="99"></label><label>Position<select id="epos" name="epos">${POS.map(p=>`<option${p===P.pos?' selected':''}>${p}</option>`).join('')}</select></label></div><div class="acts"><button type="button" class="btn pri" data-act="savep">Save</button><button type="button" class="btn" data-act="archp">${P.arch?'Return to squad':'Remove from squad'}</button></div></form>`:''}`;
