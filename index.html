@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunday League</title>
+<title>History United</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
@@ -57,7 +57,7 @@ nav a.on{color:var(--ink);border-bottom-color:var(--gold)}
 </style>
 <header class="top">
   <div class="wrap bar">
-    <div class="club" id="club"><h1>Sunday League</h1></div>
+    <div class="club" id="club"><h1>History United</h1></div>
     <nav id="nav"><a href="#live">Live</a><a href="#players">Players</a><a href="#matches">Matches</a><a href="#guide">Stat guide</a></nav>
   </div>
   <div class="wrap"><div class="status" id="status">Loading…</div></div>
@@ -448,7 +448,7 @@ $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){S.sheet=nul
 const view=()=>({'#players':'players','#matches':'matches','#guide':'guide'}[location.hash]||'live');
 function render(){renderTop();const v=view();for(const n of ['live','players','matches','guide'])$('#v-'+n).hidden=n!==v;({live:renderLive,players:renderPlayers,matches:renderMatches,guide:renderGuide})[v]()}
 function renderTop(){
- const x=X();const name=x.club||'Sunday League';document.title=name;
+ const x=X();const name=x.club||'History United';document.title=name;
  $('#club').innerHTML=S.editClub?`<form id="fclub" class="club"><input id="clubIn" name="clubIn" value="${esc(name)}" maxlength="40" aria-label="Club name"><button class="ghost">Save</button></form>`:`<h1>${esc(name)}</h1>${(!S.demo&&S.canWrite&&S.db)?'<button class="ghost" data-act="club" aria-label="Rename club">Rename</button>':''}`;
  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view());
  let st,btn='';
@@ -481,7 +481,7 @@ function renderLive(){
  const lg=canLog();const selP=S.sel&&pl(S.sel);
  el.innerHTML=`<div class="live"><div style="display:grid;gap:18px">
  <div class="board"><div class="mrow"><select id="msel" aria-label="Match">${mlist().map(([id,mm])=>`<option value="${esc(id)}"${id===S.cur?' selected':''}>${fdate(mm.date)} · vs ${esc(mm.opp)}${mm.fin?' (FT)':''}</option>`).join('')}</select>${lg?'<button class="ghost" data-act="newm">+ New match</button>':''}</div>
-  <div class="score"><div class="tm">${esc(x.club||'Us')}</div><div class="big">${us}–${them}</div><div class="tm">${esc(m.opp)}</div></div>
+  <div class="score"><div class="tm">${esc(x.club||'History United')}</div><div class="big">${us}–${them}</div><div class="tm">${esc(m.opp)}</div></div>
   <div class="clock"><span class="t" id="clockT">${mmss(secs(S.cur))}</span>${lg?`<button class="cbtn" data-act="clock">${c.run?'Pause':(c.base?'Resume':'Kick-off')}</button><button class="cbtn alt" data-act="creset">${S.confirm==='clk'?'Tap again to reset':'Reset'}</button>`:''}</div>
   <div class="poss"><div class="mrow" style="font-size:14px"><span>Possession <b id="possU">${up}%</b></span><span id="possT">${100-up}%</span></div><div class="pbar"><i id="possBar" style="width:${up}%"></i></div>
   ${lg?`<div class="pbtns"><button data-act="poss" data-s="u" class="${S.possSide==='u'&&S.possMid===S.cur?'on':''}">Our ball</button><button data-act="poss" data-s="x" class="${!S.possSide||S.possMid!==S.cur?'on':''}">Dead ball</button><button data-act="poss" data-s="t" class="${S.possSide==='t'&&S.possMid===S.cur?'on':''}">Their ball</button></div>`:''}</div>
