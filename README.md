@@ -35,7 +35,7 @@ Live site: <https://davidradulescu.github.io/club-stats/> (Firebase project `clu
 ## First use
 
 1. Open the site and tap **Stat-keeper sign-in** with the admin's Google account. The first sign-in by the admin sets up the stat-keeper list.
-2. Add your squad under **Players**. The demo season disappears as soon as the first real player is saved.
+2. Add your squad under **Players**.
 3. Go to **Stat guide -> Club access** and add the Google email of everyone who will keep stats. They sign in with that account from their phone.
 4. Share the site link with the rest of the squad. They can view without signing in.
 
